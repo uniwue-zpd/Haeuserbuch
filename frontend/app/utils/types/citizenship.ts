@@ -1,9 +1,10 @@
 /**
- * Represents a naturalization event listed in the citizen register
+ * Represents a naturalization event listed in the citizen register.
+ * All persons are previews; used for create, update and single-entry reads.
  */
 export interface CitizenshipDTO extends Auditable {
     signature: string | null;
-    person: PersonDTO | null;
+    person: PersonPreviewDTO | null;
     mentionedPersons: PersonPreviewDTO[] | [];
     guarantors: PersonPreviewDTO[] | [];
     primarySource: SourceDTO;
@@ -14,6 +15,13 @@ export interface CitizenshipDTO extends Auditable {
     dateMisc: string | null;
     entryText: string | null;
     addendum: string | null;
+}
+
+/**
+ * Represents a citizenship entry in the paged overview, with the naturalized person as full {@link PersonDTO}
+ */
+export interface CitizenshipOverviewDTO extends Omit<CitizenshipDTO, "person"> {
+    person: PersonDTO | null;
 }
 
 /**

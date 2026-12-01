@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import CitizenshipSkeleton from "~/components/UI/skeletons/CitizenshipSkeleton.vue";
 import TaskBar from "~/components/UI/page_actions/TaskBar.vue";
-import PersonPreview from "~/components/UI/preview_cards/PersonPreview.vue";
 import PersonCard from "~/components/UI/preview_cards/PersonCard.vue";
 import SourcePreview from "~/components/UI/preview_cards/SourcePreview.vue";
 import FetchError from "~/components/UI/FetchError.vue";
@@ -17,6 +16,27 @@ const {
   error: hasError,
 } = await useAsyncData(`citizenship-${citizenship_id}-details`, () =>
   citizenshipApi.getCitizenship(citizenship_id),
+);
+
+// The entry only references persons as previews; their full data is loaded via the persons endpoint.
+const personApi = usePersons();
+const loadPersons = (people: PersonPreviewDTO[] = []) =>
+  Promise.all(
+    people
+      .map((person) => person.id)
+      .filter((id): id is number => id != null)
+      .map((id) => personApi.getPerson(id)),
+  );
+
+const { data: naturalizedPerson } = await useAsyncData(`citizenship-${citizenship_id}-naturalized-person`, () => {
+  const id = citizenshipItem.value?.person?.id;
+  return id != null ? personApi.getPerson(id) : Promise.resolve(null);
+});
+const { data: guarantors } = await useAsyncData(`citizenship-${citizenship_id}-guarantors`, () =>
+  loadPersons(citizenshipItem.value?.guarantors),
+);
+const { data: mentionedPersons } = await useAsyncData(`citizenship-${citizenship_id}-mentioned-persons`, () =>
+  loadPersons(citizenshipItem.value?.mentionedPersons),
 );
 
 useHead(() => ({
@@ -62,28 +82,20 @@ useHead(() => ({
             <p class="content-table-label">Andere Datumsangaben</p>
             <p class="font-semibold">{{ citizenshipItem.dateMisc }}</p>
           </div>
-          <div v-if="citizenshipItem.person" class="content-table-row !grid-cols-1 !gap-2 sm:!grid-cols-1">
+          <div v-if="naturalizedPerson" class="content-table-row !grid-cols-1 !gap-2 sm:!grid-cols-1">
             <p class="content-table-label">Eingebürgerte Person</p>
-            <PersonCard :person="citizenshipItem.person" :hidden-fields="['isCitizen']" />
+            <PersonCard :person="naturalizedPerson" :hidden-fields="['isCitizen']" />
           </div>
-          <div v-if="citizenshipItem.guarantors?.length" class="content-table-row">
+          <div v-if="guarantors?.length" class="content-table-row !grid-cols-1 !gap-2 sm:!grid-cols-1">
             <p class="content-table-label">Bürgen</p>
-            <div class="flex flex-wrap gap-2">
-              <PersonPreview
-                v-for="(person, personIndex) in citizenshipItem.guarantors"
-                :key="person.id ?? person.fullName ?? `guarantor-${personIndex}`"
-                :person="person"
-              />
+            <div class="flex flex-col gap-2">
+              <PersonCard v-for="person in guarantors" :key="person.id" :person="person" />
             </div>
           </div>
-          <div v-if="citizenshipItem.mentionedPersons.length > 0" class="content-table-row">
+          <div v-if="mentionedPersons?.length" class="content-table-row !grid-cols-1 !gap-2 sm:!grid-cols-1">
             <p class="content-table-label">Weitere erwähnte Personen</p>
-            <div class="flex flex-wrap gap-2">
-              <PersonPreview
-                v-for="(person, personIndex) in citizenshipItem.mentionedPersons"
-                :key="person.id ?? person.fullName ?? `mentioned-person-${personIndex}`"
-                :person="person"
-              />
+            <div class="flex flex-col gap-2">
+              <PersonCard v-for="person in mentionedPersons" :key="person.id" :person="person" />
             </div>
           </div>
         </div>

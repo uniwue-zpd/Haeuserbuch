@@ -15,8 +15,8 @@ export const useCitizenships = () => {
     /**
      * `GET` a page of citizenship entries, optionally filtered and sorted.
      */
-    const getCitizenships = async (params?: FilterCitizenship): Promise<Page<CitizenshipDTO>> => {
-        return await $fetch<Page<CitizenshipDTO>>("/api/citizenships", { query: params });
+    const getCitizenships = async (params?: FilterCitizenship): Promise<Page<CitizenshipOverviewDTO>> => {
+        return await $fetch<Page<CitizenshipOverviewDTO>>("/api/citizenships", { query: params });
     };
 
     const getCitizenship = async (id: number): Promise<CitizenshipDTO> => {

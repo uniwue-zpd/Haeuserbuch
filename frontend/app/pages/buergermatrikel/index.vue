@@ -7,7 +7,7 @@ import { debounce } from "~/utils/debounce";
 const citizenshipApi = useCitizenships();
 const UButton = resolveComponent("UButton");
 
-type CitizenshipTableRow = CitizenshipDTO & {
+type CitizenshipTableRow = CitizenshipOverviewDTO & {
   /** Original spelling (first altName), falls back to the normalized full name */
   personName: string | null;
 };
@@ -159,7 +159,7 @@ const loadData = async () => {
       "guarantor-job": filterValues.guarantorJob || undefined,
       "guarantor-origin": filterValues.guarantorOrigin || undefined,
     });
-    rows.value = res.content.map((citizenship: CitizenshipDTO) => ({
+    rows.value = res.content.map((citizenship: CitizenshipOverviewDTO) => ({
       ...citizenship,
       personName: citizenship.person?.altNames?.[0] ?? citizenship.person?.fullName ?? null,
     }));

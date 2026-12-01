@@ -2,7 +2,14 @@ export const usePersons = () => {
 
     /** Clears cached `useAsyncData` entries containing person data, so pages refetch after create/update/delete. */
     const clearPersonData = () =>
-        clearNuxtData((key) => key.startsWith("person") || key.includes("people"));
+        clearNuxtData(
+            (key) =>
+            key.startsWith("person")
+            || key.includes("people")
+            || key.endsWith("-naturalized-person")
+            || key.endsWith("-guarantors")
+            || key.endsWith("-mentioned-persons")
+        );
 
     /**
      * `GET` a page of persons, optionally filtered and sorted.

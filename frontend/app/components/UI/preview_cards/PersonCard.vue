@@ -4,8 +4,8 @@ const props = withDefaults(defineProps<{
   hiddenFields?: (keyof PersonDTO)[];
 }>(), { hiddenFields: () => [] });
 
-// Default state: open.
-const open = ref(true);
+// Default state: collapsed.
+const open = ref(false);
 const showOriginal = ref(false);
 
 // Checks whether a field is visible.
