@@ -1,6 +1,7 @@
 package de.uniwue.dachs.haeuserbuch_backend.utils.Mappers;
 
 import de.uniwue.dachs.haeuserbuch_backend.DTO.CitizenshipDTO;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.CitizenshipOverviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.CitizenshipPreviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.Register.CitizenshipPersonRow;
 import de.uniwue.dachs.haeuserbuch_backend.model.Citizenship;
@@ -38,7 +39,7 @@ public class CitizenshipMapper {
         CitizenshipDTO citizenshipDTO = new CitizenshipDTO();
         citizenshipDTO.setId(citizenship.getId());
         citizenshipDTO.setSignature(citizenship.getSignature());
-        citizenshipDTO.setPerson(citizenship.getPerson() == null ? null : personMapper.PersonToDTO(citizenship.getPerson()));
+        citizenshipDTO.setPerson(personMapper.PersonToPreviewDTO(citizenship.getPerson()));
         citizenshipDTO.setMentionedPersons(personMapper.PersonsToPreviewDTOs(citizenship.getMentionedPersons()));
         citizenshipDTO.setGuarantors(personMapper.PersonsToPreviewDTOs(citizenship.getGuarantors()));
         citizenshipDTO.setPrimarySource(sourceMapper.SourceToDTO(citizenship.getPrimarySource()));
@@ -56,6 +57,31 @@ public class CitizenshipMapper {
         citizenshipDTO.setLastModifiedBy(citizenship.getLastModifiedBy());
         citizenshipDTO.setLastModifiedDate(citizenship.getLastModifiedDate());
         return citizenshipDTO;
+    }
+
+    /** Overview projection for the paged list: the naturalized person is mapped as a full {@link de.uniwue.dachs.haeuserbuch_backend.DTO.PersonDTO}. */
+    public CitizenshipOverviewDTO CitizenshipToOverviewDTO(Citizenship citizenship) {
+        CitizenshipOverviewDTO overviewDTO = new CitizenshipOverviewDTO();
+        overviewDTO.setId(citizenship.getId());
+        overviewDTO.setSignature(citizenship.getSignature());
+        overviewDTO.setPerson(citizenship.getPerson() == null ? null : personMapper.PersonToDTO(citizenship.getPerson()));
+        overviewDTO.setMentionedPersons(personMapper.PersonsToPreviewDTOs(citizenship.getMentionedPersons()));
+        overviewDTO.setGuarantors(personMapper.PersonsToPreviewDTOs(citizenship.getGuarantors()));
+        overviewDTO.setPrimarySource(sourceMapper.SourceToDTO(citizenship.getPrimarySource()));
+        overviewDTO.setSecondarySource(sourceMapper.SourceToDTO(citizenship.getSecondarySource()));
+        overviewDTO.setRefNumber(citizenship.getRefNumber());
+        overviewDTO.setDateNaturalization(citizenship.getDateNaturalization());
+        overviewDTO.setYearNaturalization(citizenship.getYearNaturalization());
+        overviewDTO.setDateMisc(citizenship.getDateMisc());
+        overviewDTO.setEntryText(citizenship.getEntryText());
+        overviewDTO.setAddendum(citizenship.getAddendum());
+        overviewDTO.setInternalNotes(citizenship.getInternalNotes());
+        overviewDTO.setGeneralNotes(citizenship.getGeneralNotes());
+        overviewDTO.setCreatedBy(citizenship.getCreatedBy());
+        overviewDTO.setCreatedDate(citizenship.getCreatedDate());
+        overviewDTO.setLastModifiedBy(citizenship.getLastModifiedBy());
+        overviewDTO.setLastModifiedDate(citizenship.getLastModifiedDate());
+        return overviewDTO;
     }
 
     public CitizenshipPreviewDTO CitizenshipToPreviewDTO(Citizenship citizenship) {

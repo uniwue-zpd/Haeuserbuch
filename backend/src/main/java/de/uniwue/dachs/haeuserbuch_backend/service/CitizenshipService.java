@@ -1,6 +1,7 @@
 package de.uniwue.dachs.haeuserbuch_backend.service;
 
 import de.uniwue.dachs.haeuserbuch_backend.DTO.CitizenshipDTO;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.CitizenshipOverviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.FullTextSearch.CitizenshipFullTextSearchResult;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.CitizenshipPreviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.Register.CitizenshipPersonRow;
@@ -55,11 +56,11 @@ public class CitizenshipService {
      * GET a {@link Page} of citizenships matching the given criteria
      * @param criteria {@link CitizenshipSearchCriteria}; {@code null} values and blank strings are ignored
      * @param pageable paging params
-     * @return {@link Page} of {@link CitizenshipDTO} objects matching the criteria
+     * @return {@link Page} of {@link CitizenshipOverviewDTO} objects matching the criteria
      */
-    public Page<CitizenshipDTO> getPagedCitizenships(CitizenshipSearchCriteria criteria, Pageable pageable) {
+    public Page<CitizenshipOverviewDTO> getPagedCitizenships(CitizenshipSearchCriteria criteria, Pageable pageable) {
         return citizenshipRepository.findAll(buildSpecification(criteria), pageable)
-                .map(citizenshipMapper::CitizenshipToDTO);
+                .map(citizenshipMapper::CitizenshipToOverviewDTO);
     }
 
     /**

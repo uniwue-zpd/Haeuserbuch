@@ -8,14 +8,15 @@ import lombok.Setter;
 import java.util.Set;
 
 /**
- * Data Transfer Object representing a citizenship record associated with a person
+ * Data Transfer Object representing a citizenship record associated with a person.
+ * All persons are referenced as {@link PersonPreviewDTO}s; used for create, update and single-entry reads.
  */
 @Getter
 @Setter
 public class CitizenshipDTO extends BaseEntity {
     private String signature;
     private String refNumber;
-    private PersonDTO person;
+    private PersonPreviewDTO person;
     private Set<PersonPreviewDTO> mentionedPersons;
     private Set<PersonPreviewDTO> guarantors;
     private SourceDTO primarySource;

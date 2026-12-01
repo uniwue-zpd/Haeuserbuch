@@ -1,6 +1,7 @@
 package de.uniwue.dachs.haeuserbuch_backend.controller;
 
 import de.uniwue.dachs.haeuserbuch_backend.DTO.CitizenshipDTO;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.CitizenshipOverviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.FullTextSearch.CitizenshipFullTextSearchResult;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.CitizenshipPreviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.service.CitizenshipService;
@@ -31,10 +32,10 @@ public class CitizenshipController {
     }
 
     /**
-     * Paginated list of full {@link CitizenshipDTO} objects. All filters are optional.
+     * Paginated list of {@link CitizenshipOverviewDTO} objects (naturalized person as full DTO). All filters are optional.
      */
     @GetMapping
-    public ResponseEntity<Page<CitizenshipDTO>> getPagedCitizenships(
+    public ResponseEntity<Page<CitizenshipOverviewDTO>> getPagedCitizenships(
             @PageableDefault(sort = "id", direction = Sort.Direction.ASC)
             Pageable pageable,
             @RequestParam(required = false, value="refnumber") String refNumber,
