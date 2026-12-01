@@ -30,7 +30,7 @@ public class PersonController {
 
     @GetMapping
     public ResponseEntity<Page<PersonDTO>> getPagedPeople(
-            @PageableDefault(sort = "fullName", direction = Sort.Direction.ASC)
+            @PageableDefault(sort = "lastName", direction = Sort.Direction.ASC)
             Pageable pageable,
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String sex,

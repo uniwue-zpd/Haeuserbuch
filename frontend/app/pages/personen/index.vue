@@ -75,7 +75,9 @@ const sortableHeader = (label: string) =>
               : "i-lucide-arrow-up-down",
         class: "-mx-2.5",
         onClick: () =>
-          column.toggleSorting(column.getIsSorted() === "asc"),
+          column.getIsSorted() === "desc"
+            ? column.clearSorting()
+            : column.toggleSorting(column.getIsSorted() === "asc"),
       },
     );
 
@@ -97,7 +99,8 @@ const columns: TableColumn<PersonTableRow>[] = [
       }),
   },
   {
-    accessorKey: "fullName",
+    id: "lastName",
+    accessorFn: (row) => row.fullName,
     header: sortableHeader("Name"),
   },
   {
@@ -361,7 +364,7 @@ useHead(() => ({
           :ui="{ td: 'text-default' }"
           class="w-full"
         >
-          <template #fullName-cell="{ row }">
+          <template #lastName-cell="{ row }">
             <div
               v-if="row.original.fullName"
               class="flex flex-col"
