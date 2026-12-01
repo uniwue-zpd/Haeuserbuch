@@ -2,6 +2,7 @@
 import CitizenshipSkeleton from "~/components/UI/skeletons/CitizenshipSkeleton.vue";
 import TaskBar from "~/components/UI/page_actions/TaskBar.vue";
 import PersonPreview from "~/components/UI/preview_cards/PersonPreview.vue";
+import PersonCard from "~/components/UI/preview_cards/PersonCard.vue";
 import SourcePreview from "~/components/UI/preview_cards/SourcePreview.vue";
 import FetchError from "~/components/UI/FetchError.vue";
 
@@ -61,9 +62,9 @@ useHead(() => ({
             <p class="content-table-label">Andere Datumsangaben</p>
             <p class="font-semibold">{{ citizenshipItem.dateMisc }}</p>
           </div>
-          <div v-if="citizenshipItem.person" class="content-table-row">
+          <div v-if="citizenshipItem.person" class="content-table-row !grid-cols-1 !gap-2 sm:!grid-cols-1">
             <p class="content-table-label">Eingebürgerte Person</p>
-            <PersonPreview :person="citizenshipItem.person" />
+            <PersonCard :person="citizenshipItem.person" :hidden-fields="['isCitizen']" />
           </div>
           <div v-if="citizenshipItem.guarantors?.length" class="content-table-row">
             <p class="content-table-label">Bürgen</p>
