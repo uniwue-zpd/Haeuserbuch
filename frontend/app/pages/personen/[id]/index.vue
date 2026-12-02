@@ -32,11 +32,11 @@ const {
 const { data: naturalizationEntry } = await useAsyncData(
   `person-${personId}-naturalization`,
   () =>
-    citizenshipApi.filterCitizenships({ "naturalizedperson-id": personId }),
+    citizenshipApi.filter({ "naturalized-person-id": personId }),
 );
 const { data: guarantorEntries } = await useAsyncData(
   `person-${personId}-guarantor`,
-  () => citizenshipApi.filterCitizenships({ "guarantor-id": personId }),
+  () => citizenshipApi.filter({ "guarantor-id": personId }),
 );
 
 const hasOriginContent = computed(() => {

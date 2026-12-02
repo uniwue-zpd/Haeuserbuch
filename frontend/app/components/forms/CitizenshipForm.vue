@@ -19,7 +19,7 @@ type CitizenshipInput = Omit<
 const submit = async (formData: Partial<CitizenshipInput>) => {
   try {
     if (props.action === "create") {
-      await citizenshipApi.createCitizenship(formData);
+      await citizenshipApi.create(formData);
       toast.add({
         color: "success",
         title: "Erfolg",
@@ -30,7 +30,7 @@ const submit = async (formData: Partial<CitizenshipInput>) => {
       form?.reset();
     } else if (props.action === "edit" && props.citizenship?.id) {
       const id = props.citizenship.id;
-      await citizenshipApi.updateCitizenship(id, formData);
+      await citizenshipApi.update(id, formData);
       toast.add({
         color: "success",
         title: "Erfolg",

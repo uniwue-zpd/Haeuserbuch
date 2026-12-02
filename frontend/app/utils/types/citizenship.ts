@@ -37,21 +37,55 @@ export interface CitizenshipPreviewDTO {
  *  Represents an object describing available citizenship filtering options
  */
 export interface FilterCitizenship extends Pageable {
-    refnumber?: string;
+    'ref-number'?: string;
     signature?: string;
-    naturalizedperson?: string;
-    'naturalizedperson-id'?: number;
+    'naturalized-person'?: string;
+    'naturalized-person-id'?: number;
+    'naturalized-person-job'?: string;
+    'naturalized-person-origin'?: string;
     guarantor?: string;
     'guarantor-id'?: number;
-    yearnaturalization?: number;
-    'year-from'?: number;
-    'year-to'?: number;
-    primarysource?: string;
-    secondarysource?: string;
-    'naturalizedperson-job'?: string;
-    'naturalizedperson-origin'?: string;
     'guarantor-job'?: string;
     'guarantor-origin'?: string;
+    'year-naturalization'?: number;
+    'year-from'?: number;
+    'year-to'?: number;
+    'primary-source'?: string;
+    'secondary-source'?: string;
+}
+
+/**
+ * Represents a migration place (origin or emigration place of naturalized persons) with the number of persons
+ */
+export interface MigrationPlaceDTO {
+    id: number;
+    realName: string | null;
+    count: number;
+}
+
+/**
+ * GeoJSON `properties` of a migration place
+ */
+export interface MigrationPlaceProperties extends MigrationPlaceDTO {
+    type: 'migration';
+}
+
+/**
+ * A migration place as GeoJSON point feature
+ */
+export interface MigrationPlaceFeature {
+    type: 'Feature';
+    id: number;
+    properties: MigrationPlaceProperties;
+    geometry: Point;
+}
+
+/**
+ * GeoJSON collection of migration places, returned by `/citizenships/migration?view=geojson`
+ */
+export interface MigrationFeatureCollection {
+    type: 'FeatureCollection';
+    features: MigrationPlaceFeature[];
 }
 
 /**

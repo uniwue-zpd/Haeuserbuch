@@ -474,9 +474,9 @@ class GlobalSearchIntegrationTests {
                 .andExpect(jsonPath("$.content[0].mentionedPersons[0].fullName").value("Erwähnte Testperson"));
         mockMvc.perform(get("/citizenships").param("guarantor", "Erwähnte"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
-        mockMvc.perform(get("/citizenships/filter").param("guarantor-id", "3"))
+        mockMvc.perform(get("/citizenships").param("view", "flat").param("guarantor-id", "3"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1));
-        mockMvc.perform(get("/citizenships/filter").param("guarantor-id", "2"))
+        mockMvc.perform(get("/citizenships").param("view", "flat").param("guarantor-id", "2"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(0));
     }
 

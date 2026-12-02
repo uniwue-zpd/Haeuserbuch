@@ -27,9 +27,9 @@ const YEAR_MIN = 1405;
 const YEAR_MAX = 1613;
 
 const filterValues = reactive({
-  yearnaturalization: undefined as number | undefined,
+  yearNaturalization: undefined as number | undefined,
   yearRange: [YEAR_MIN, YEAR_MAX] as [number, number],
-  refnumber: "",
+  refNumber: "",
   signature: "",
   personName: "",
   personJob: "",
@@ -41,9 +41,9 @@ const filterValues = reactive({
 
 const resetFilters = () => {
   Object.assign(filterValues, {
-    yearnaturalization: undefined,
+    yearNaturalization: undefined,
     yearRange: [YEAR_MIN, YEAR_MAX],
-    refnumber: "",
+    refNumber: "",
     signature: "",
     personName: "",
     personJob: "",
@@ -134,6 +134,37 @@ const columns: TableColumn<CitizenshipTableRow>[] = [
   }
 ];
 
+/** Filter params shared by the table and the map; empty values are dropped by the composable */
+const filterParams = computed<FilterCitizenship>(() => ({
+  "year-naturalization": filterValues.yearNaturalization || undefined,
+  "year-from": filterValues.yearRange[0] > YEAR_MIN ? filterValues.yearRange[0] : undefined,
+  "year-to": filterValues.yearRange[1] < YEAR_MAX ? filterValues.yearRange[1] : undefined,
+  "ref-number": filterValues.refNumber,
+  signature: filterValues.signature,
+  "naturalized-person": filterValues.personName,
+  "naturalized-person-job": filterValues.personJob,
+  "naturalized-person-origin": filterValues.personOrigin,
+  guarantor: filterValues.guarantorName,
+  "guarantor-job": filterValues.guarantorJob,
+  "guarantor-origin": filterValues.guarantorOrigin,
+}));
+
+type OverviewTab = "tabelle" | "karte";
+
+const route = useRoute();
+const router = useRouter();
+
+const tabs = [
+  { label: "Tabelle", value: "tabelle", slot: "table" as const, icon: "i-lucide-table" },
+  { label: "Karte", value: "karte", slot: "map" as const, icon: "i-lucide-map" },
+];
+
+/** Active tab, kept in the URL as `?tab=` */
+const activeTab = computed<OverviewTab>({
+  get: () => (route.query.tab === "karte" ? "karte" : "tabelle"),
+  set: (tab) => router.replace({ query: { ...route.query, tab } }),
+});
+
 /** Normalized full name, shown whenever the toggle is on */
 const normalizedName = (row: CitizenshipTableRow): string | null =>
   showNormalized.value ? row.person?.fullName ?? null : null;
@@ -145,21 +176,11 @@ const loadData = async () => {
     const sort = sorting.value[0]
       ? `${sortField},${sorting.value[0].desc ? "desc" : "asc"}`
       : undefined;
-    const res = await citizenshipApi.getCitizenships({
+    const res = await citizenshipApi.fetchPaginated({
+      ...filterParams.value,
       page: page.value,
       size: rowsPerPage.value,
       sort,
-      yearnaturalization: filterValues.yearnaturalization || undefined,
-      "year-from": filterValues.yearRange[0] > YEAR_MIN ? filterValues.yearRange[0] : undefined,
-      "year-to": filterValues.yearRange[1] < YEAR_MAX ? filterValues.yearRange[1] : undefined,
-      refnumber: filterValues.refnumber || undefined,
-      signature: filterValues.signature || undefined,
-      naturalizedperson: filterValues.personName || undefined,
-      "naturalizedperson-job": filterValues.personJob || undefined,
-      "naturalizedperson-origin": filterValues.personOrigin || undefined,
-      guarantor: filterValues.guarantorName || undefined,
-      "guarantor-job": filterValues.guarantorJob || undefined,
-      "guarantor-origin": filterValues.guarantorOrigin || undefined,
     });
     rows.value = res.content.map((citizenship: CitizenshipOverviewDTO) => ({
       ...citizenship,
@@ -300,7 +321,7 @@ useHead(() => ({
               </span>
             </summary>
             <UInput
-              v-model.number="filterValues.yearnaturalization"
+              v-model.number="filterValues.yearNaturalization"
               type="number"
               class="mt-3 w-full"
               placeholder="Suchen..."
@@ -384,11 +405,13 @@ useHead(() => ({
                 <UIcon name="i-lucide-chevron-down" class="size-4" />
               </span>
             </summary>
-            <UInput v-model="filterValues.refnumber" class="mt-3 w-full" placeholder="Suchen..." />
+            <UInput v-model="filterValues.refNumber" class="mt-3 w-full" placeholder="Suchen..." />
           </details>
         </aside>
         <section class="overview-table-panel min-w-0 p-5">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-default pb-3">
+          <UTabs v-model="activeTab" :items="tabs" variant="link" class="w-full">
+          <template #table>
+          <div class="mb-3 mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-default pb-3">
             <p class="text-sm text-muted">Einträge insgesamt: {{ totalRecords }}</p>
             <USwitch
               v-model="showNormalized"
@@ -459,6 +482,11 @@ useHead(() => ({
               @update:page="onPageChange"
             />
           </div>
+          </template>
+          <template #map>
+            <CitizenshipsImmigrationMap :filters="filterParams" class="mt-4" />
+          </template>
+          </UTabs>
         </section>
       </div>
     </div>

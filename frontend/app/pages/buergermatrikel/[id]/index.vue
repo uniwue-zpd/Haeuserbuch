@@ -15,7 +15,7 @@ const {
   pending: isLoading,
   error: hasError,
 } = await useAsyncData(`citizenship-${citizenship_id}-details`, () =>
-  citizenshipApi.getCitizenship(citizenship_id),
+  citizenshipApi.fetchById(citizenship_id),
 );
 
 // The entry only references persons as previews; their full data is loaded via the persons endpoint.

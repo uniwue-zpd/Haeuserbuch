@@ -10,6 +10,7 @@ import lombok.Setter;
 @JsonSubTypes({
         @JsonSubTypes.Type(value = BuildingProperties.class, name = "building"),
         @JsonSubTypes.Type(value = PlaceProperties.class, name = "place"),
+        @JsonSubTypes.Type(value = MigrationPlaceProperties.class, name = "migration"),
 })
 @Getter
 @Setter

@@ -63,7 +63,7 @@ const deleteHandlers: Record<string, (id: number) => Promise<void>> = {
     await streetApi.deleteStreet(id);
   },
   citizenships: async (id: number) => {
-    await citizenshipApi.deleteCitizenship(id);
+    await citizenshipApi.deleteById(id);
   },
 };
 
