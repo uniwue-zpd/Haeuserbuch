@@ -4,6 +4,10 @@ spring:
 
   jpa:
     show-sql: false
+    properties:
+      hibernate:
+        # N+1 problem: batch fetching of collections instead of one query per row
+        default_batch_fetch_size: 50
 
   flyway:
     enabled: true

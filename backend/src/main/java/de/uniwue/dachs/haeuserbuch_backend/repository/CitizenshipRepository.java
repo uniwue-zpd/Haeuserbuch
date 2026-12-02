@@ -7,6 +7,7 @@ import de.uniwue.dachs.haeuserbuch_backend.search.SearchMatching;
 import lombok.NonNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -27,6 +28,16 @@ public interface CitizenshipRepository extends JpaRepository<Citizenship, Long>,
             "secondarySource"
     })
     List<Citizenship> findAll();
+
+    @Override
+    @NonNull
+    @EntityGraph(attributePaths = {
+            "person",
+            "person.associatedBuilding",
+            "primarySource",
+            "secondarySource"
+    })
+    Page<Citizenship> findAll(Specification<Citizenship> spec, @NonNull Pageable pageable);
 
     @Query(value = "SELECT cz.id, cz.signature, cz.ref_number, "
             + SearchMatching.CITIZENSHIP_HIGHLIGHT + " AS query_result FROM citizenship cz WHERE "
