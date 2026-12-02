@@ -21,7 +21,7 @@ const { data, refresh, pending, error } = await useAsyncData<
   Page<CitizenshipFullTextResult>
 >(
   "citizenship-fulltext-search",
-  () => citizenshipApi.searchCitizenshipsFullText(searchParams.value),
+  () => citizenshipApi.searchFullText(searchParams.value),
   { immediate: false },
 );
 
