@@ -1,6 +1,9 @@
 package de.uniwue.dachs.haeuserbuch_backend.utils.Mappers;
 
 import de.uniwue.dachs.haeuserbuch_backend.DTO.GeoJsonDTO.Feature;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.GeoJsonDTO.FeatureCollection;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.GeoJsonDTO.MigrationPlaceProperties;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.Migration.MigrationPlaceDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.GeoJsonDTO.PlaceProperties;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.GeoJsonDTO.PointGeometry;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.PlaceDTO;
@@ -9,6 +12,7 @@ import de.uniwue.dachs.haeuserbuch_backend.repository.PlaceRepository;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -101,5 +105,50 @@ public class PlaceMapper {
             feature.setGeometry(geometry);
         }
         return feature;
+    }
+
+    /** GeoJSON feature of a migration place: point geometry plus name and number of linked persons */
+    public Feature PlaceToMigrationFeature(Place place, long count) {
+        Feature feature = new Feature();
+        MigrationPlaceProperties properties = new MigrationPlaceProperties();
+        feature.setId(place.getId());
+        properties.setId(place.getId());
+        properties.setRealName(place.getRealName());
+        properties.setCount(count);
+        feature.setProperties(properties);
+        if (place.getCoordinates() != null) {
+            PointGeometry geometry = new PointGeometry();
+            geometry.setCoordinates(convertPoint(place.getCoordinates()));
+            feature.setGeometry(geometry);
+        }
+        return feature;
+    }
+
+    public MigrationPlaceDTO PlaceToMigrationDTO(Place place, long count) {
+        return new MigrationPlaceDTO(place.getId(), place.getRealName(), count);
+    }
+
+    /**
+     * GeoJSON collection of migration places, keeping the order of {@code counts}.
+     * Places without coordinates are left out, since they cannot be drawn.
+     * @param counts place -> number of persons
+     */
+    public FeatureCollection PlaceCountsToMigrationFeatureCollection(Map<Place, Long> counts) {
+        FeatureCollection featureCollection = new FeatureCollection();
+        featureCollection.setFeatures(counts.entrySet().stream()
+                .filter(entry -> entry.getKey().getCoordinates() != null)
+                .map(entry -> PlaceToMigrationFeature(entry.getKey(), entry.getValue()))
+                .toList());
+        return featureCollection;
+    }
+
+    /**
+     * Flat list of migration places (also places without coordinates), keeping the order of {@code counts}.
+     * @param counts place -> number of persons
+     */
+    public List<MigrationPlaceDTO> PlaceCountsToMigrationDTOs(Map<Place, Long> counts) {
+        return counts.entrySet().stream()
+                .map(entry -> PlaceToMigrationDTO(entry.getKey(), entry.getValue()))
+                .toList();
     }
 }
