@@ -6,6 +6,7 @@ import { debounce } from "~/utils/debounce";
 
 const citizenshipApi = useCitizenships();
 const UButton = resolveComponent("UButton");
+const UTooltip = resolveComponent("UTooltip");
 
 type CitizenshipTableRow = CitizenshipOverviewDTO & {
   /** Original spelling (first altName), falls back to the normalized full name */
@@ -81,14 +82,15 @@ const columns: TableColumn<CitizenshipTableRow>[] = [
     enableGlobalFilter: false,
     meta: { class: { th: "w-12", td: "w-12" } },
     cell: ({ row }) =>
-      h(UButton, {
-        to: `/buergermatrikel/${row.original.id}`,
-        color: "neutral",
-        variant: "ghost",
-        icon: "i-lucide-arrow-up-right",
-        "aria-label": `Matrikel ${row.original.refNumber} öffnen`,
-        title: "Matrikel öffnen",
-      }),
+      h(UTooltip, { text: "Einzelansicht öffnen" }, () =>
+        h(UButton, {
+          to: `/buergermatrikel/${row.original.id}`,
+          color: "neutral",
+          variant: "ghost",
+          icon: "i-lucide-arrow-up-right",
+          "aria-label": `Einzelansicht von Matrikel ${row.original.refNumber ?? ""} öffnen`,
+        }),
+      ),
   },
   {
     accessorKey: "yearNaturalization",

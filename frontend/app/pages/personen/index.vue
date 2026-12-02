@@ -6,6 +6,7 @@ import { debounce } from "~/utils/debounce";
 
 const personApi = usePersons();
 const UButton = resolveComponent("UButton");
+const UTooltip = resolveComponent("UTooltip");
 
 type PersonTableRow = PersonDTO & {
   matchedAltNames: string[];
@@ -89,14 +90,15 @@ const columns: TableColumn<PersonTableRow>[] = [
     enableGlobalFilter: false,
     meta: { class: { th: "w-12", td: "w-12" } },
     cell: ({ row }) =>
-      h(UButton, {
-        to: `/personen/${row.original.id}`,
-        color: "neutral",
-        variant: "ghost",
-        icon: "i-lucide-arrow-up-right",
-        "aria-label": `${row.original.fullName} öffnen`,
-        title: "Person öffnen",
-      }),
+      h(UTooltip, { text: "Einzelansicht öffnen" }, () =>
+        h(UButton, {
+          to: `/personen/${row.original.id}`,
+          color: "neutral",
+          variant: "ghost",
+          icon: "i-lucide-arrow-up-right",
+          "aria-label": `Einzelansicht von ${row.original.fullName || "Person"} öffnen`,
+        }),
+      ),
   },
   {
     id: "lastName",

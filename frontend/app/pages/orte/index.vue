@@ -14,6 +14,7 @@ import ErrorComponent from "~/components/UI/FetchError.vue";
 
 const placeApi = usePlaces();
 const UButton = resolveComponent("UButton");
+const UTooltip = resolveComponent("UTooltip");
 const {
   data: places,
   pending: loadingData,
@@ -70,14 +71,15 @@ const placeColumns: TableColumn<PlaceTableRow>[] = [
     enableGlobalFilter: false,
     meta: { class: { th: "w-12", td: "w-12" } },
     cell: ({ row }) =>
-      h(UButton, {
-        to: `/orte/${row.original.id}`,
-        color: "neutral",
-        variant: "ghost",
-        icon: "i-lucide-arrow-up-right",
-        "aria-label": `${row.original.realName ?? "Ort"} öffnen`,
-        title: "Ort öffnen",
-      }),
+      h(UTooltip, { text: "Einzelansicht öffnen" }, () =>
+        h(UButton, {
+          to: `/orte/${row.original.id}`,
+          color: "neutral",
+          variant: "ghost",
+          icon: "i-lucide-arrow-up-right",
+          "aria-label": `Einzelansicht von ${row.original.realName ?? "Ort"} öffnen`,
+        }),
+      ),
   },
   {
     accessorKey: "realName",
