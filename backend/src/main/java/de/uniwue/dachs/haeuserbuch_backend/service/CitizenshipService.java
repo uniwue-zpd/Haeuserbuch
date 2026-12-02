@@ -3,8 +3,11 @@ package de.uniwue.dachs.haeuserbuch_backend.service;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.CitizenshipDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.CitizenshipOverviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.FullTextSearch.CitizenshipFullTextSearchResult;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.GeoJsonDTO.FeatureCollection;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.Migration.MigrationPlaceDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.CitizenshipPreviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.Register.CitizenshipPersonRow;
+import de.uniwue.dachs.haeuserbuch_backend.embeddable.PersonEmigration;
 import de.uniwue.dachs.haeuserbuch_backend.model.*;
 import de.uniwue.dachs.haeuserbuch_backend.repository.CitizenshipRepository;
 import de.uniwue.dachs.haeuserbuch_backend.search.SearchIndexAffecting;
@@ -13,17 +16,21 @@ import de.uniwue.dachs.haeuserbuch_backend.specification.CitizenshipSearchCriter
 import de.uniwue.dachs.haeuserbuch_backend.specification.CitizenshipSpecification;
 import de.uniwue.dachs.haeuserbuch_backend.utils.Mappers.CitizenshipMapper;
 import de.uniwue.dachs.haeuserbuch_backend.utils.Mappers.PersonMapper;
+import de.uniwue.dachs.haeuserbuch_backend.utils.Mappers.PlaceMapper;
 import de.uniwue.dachs.haeuserbuch_backend.utils.Mappers.SourceMapper;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
@@ -32,12 +39,14 @@ public class CitizenshipService {
     private final CitizenshipMapper citizenshipMapper;
     private final SourceMapper sourceMapper;
     private final PersonMapper personMapper;
+    private final PlaceMapper placeMapper;
 
-    public CitizenshipService(CitizenshipRepository citizenshipRepository, CitizenshipMapper citizenshipMapper, SourceMapper sourceMapper, PersonMapper personMapper) {
+    public CitizenshipService(CitizenshipRepository citizenshipRepository, CitizenshipMapper citizenshipMapper, SourceMapper sourceMapper, PersonMapper personMapper, PlaceMapper placeMapper) {
         this.citizenshipRepository = citizenshipRepository;
         this.citizenshipMapper = citizenshipMapper;
         this.sourceMapper = sourceMapper;
         this.personMapper = personMapper;
+        this.placeMapper = placeMapper;
     }
 
     /**
@@ -58,7 +67,7 @@ public class CitizenshipService {
      * @param pageable paging params
      * @return {@link Page} of {@link CitizenshipOverviewDTO} objects matching the criteria
      */
-    public Page<CitizenshipOverviewDTO> getPagedCitizenships(CitizenshipSearchCriteria criteria, Pageable pageable) {
+    public Page<CitizenshipOverviewDTO> searchPaginated(CitizenshipSearchCriteria criteria, Pageable pageable) {
         return citizenshipRepository.findAll(buildSpecification(criteria), pageable)
                 .map(citizenshipMapper::CitizenshipToOverviewDTO);
     }
@@ -66,14 +75,90 @@ public class CitizenshipService {
     /**
      * GET an unpaged list of citizenship previews matching the given criteria
      * @param criteria {@link CitizenshipSearchCriteria}; {@code null} values and blank strings are ignored
-     * @return {@link List} of {@link CitizenshipPreviewDTO} objects sorted by id
+     * @param sort sort order; sorted by id if unsorted
+     * @return {@link List} of {@link CitizenshipPreviewDTO} objects
      */
-    public List<CitizenshipPreviewDTO> filterCitizenships(CitizenshipSearchCriteria criteria) {
-        return citizenshipRepository.findAll(buildSpecification(criteria)).stream()
+    public List<CitizenshipPreviewDTO> searchFlat(CitizenshipSearchCriteria criteria, Sort sort) {
+        Sort effectiveSort = sort == null || sort.isUnsorted() ? Sort.by("id") : sort;
+        return citizenshipRepository.findAll(buildSpecification(criteria), effectiveSort).stream()
                 .map(citizenshipMapper::CitizenshipToPreviewDTO)
                 .filter(Objects::nonNull)
-                .sorted(Comparator.comparing(CitizenshipPreviewDTO::getId))
                 .toList();
+    }
+
+    /**
+     * GET the identified origin places of the naturalized persons matching the given criteria as GeoJSON
+     * @param criteria {@link CitizenshipSearchCriteria}; {@code null} values and blank strings are ignored
+     * @return {@link FeatureCollection} of places with coordinates, each with the number of persons, sorted by count desc
+     */
+    @Transactional(readOnly = true)
+    public FeatureCollection getImmigrationFeatures(CitizenshipSearchCriteria criteria) {
+        return placeMapper.PlaceCountsToMigrationFeatureCollection(countImmigrationPlaces(criteria));
+    }
+
+    /**
+     * GET the identified origin places of the naturalized persons matching the given criteria
+     * @param criteria {@link CitizenshipSearchCriteria}; {@code null} values and blank strings are ignored
+     * @return {@link List} of {@link MigrationPlaceDTO} objects (also places without coordinates), sorted by count desc
+     */
+    @Transactional(readOnly = true)
+    public List<MigrationPlaceDTO> getImmigrationPlaces(CitizenshipSearchCriteria criteria) {
+        return placeMapper.PlaceCountsToMigrationDTOs(countImmigrationPlaces(criteria));
+    }
+
+    /**
+     * GET the emigration places of the naturalized persons matching the given criteria as GeoJSON
+     * @param criteria {@link CitizenshipSearchCriteria}; {@code null} values and blank strings are ignored
+     * @return {@link FeatureCollection} of places with coordinates, each with the number of persons, sorted by count desc
+     */
+    @Transactional(readOnly = true)
+    public FeatureCollection getEmigrationFeatures(CitizenshipSearchCriteria criteria) {
+        return placeMapper.PlaceCountsToMigrationFeatureCollection(countEmigrationPlaces(criteria));
+    }
+
+    /**
+     * GET the emigration places of the naturalized persons matching the given criteria
+     * @param criteria {@link CitizenshipSearchCriteria}; {@code null} values and blank strings are ignored
+     * @return {@link List} of {@link MigrationPlaceDTO} objects (also places without coordinates), sorted by count desc
+     */
+    @Transactional(readOnly = true)
+    public List<MigrationPlaceDTO> getEmigrationPlaces(CitizenshipSearchCriteria criteria) {
+        return placeMapper.PlaceCountsToMigrationDTOs(countEmigrationPlaces(criteria));
+    }
+
+    /** Naturalized persons of all citizenships matching the criteria, each person once */
+    private Stream<Person> naturalizedPersons(CitizenshipSearchCriteria criteria) {
+        Map<Long, Person> persons = new LinkedHashMap<>();
+        citizenshipRepository.findAll(buildSpecification(criteria)).stream()
+                .map(Citizenship::getPerson)
+                .filter(Objects::nonNull)
+                .forEach(person -> persons.putIfAbsent(person.getId(), person));
+        return persons.values().stream();
+    }
+
+    /** Place -> number of naturalized persons whose origin place was IDENTIFIED */
+    private Map<Place, Long> countImmigrationPlaces(CitizenshipSearchCriteria criteria) {
+        return countByPlace(naturalizedPersons(criteria)
+                .map(Person::getOrigin)
+                .filter(origin -> origin != null && origin.getCertainty() == PlaceCertainty.IDENTIFIED)
+                .flatMap(origin -> origin.getPlaces().stream().distinct()));
+    }
+
+    /** Place -> number of naturalized persons who emigrated there */
+    private Map<Place, Long> countEmigrationPlaces(CitizenshipSearchCriteria criteria) {
+        return countByPlace(naturalizedPersons(criteria)
+                .map(Person::getEmigration)
+                .filter(Objects::nonNull)
+                .map(PersonEmigration::getPlace));
+    }
+
+    /** Counts the occurrences of each place, sorted by count desc */
+    private static Map<Place, Long> countByPlace(Stream<Place> places) {
+        return places.filter(Objects::nonNull)
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()))
+                .entrySet().stream()
+                .sorted(Map.Entry.<Place, Long>comparingByValue().reversed())
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue, (a, b) -> a, LinkedHashMap::new));
     }
 
     /**
