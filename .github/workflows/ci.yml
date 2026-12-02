@@ -96,6 +96,9 @@ jobs:
 
       - name: Build frontend
         working-directory: frontend
+        env:
+          # The Nitro server bundle needs ~4 GB, right at Node's default heap limit
+          NODE_OPTIONS: --max-old-space-size=6144
         run: pnpm build
 
   containers:
