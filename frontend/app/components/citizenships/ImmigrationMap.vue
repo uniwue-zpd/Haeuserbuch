@@ -27,7 +27,7 @@ const TARGET_SOURCE_ID = "immigration-target";
 const ORIGIN_COLOR = "#3254a8";
 const TARGET_COLOR = "#d9480f";
 
-const INITIAL_ZOOM = 5.5;
+const INITIAL_ZOOM = 7;
 /** Zoom range in which the heatmap fades into circles */
 const FADE_START_ZOOM = 8;
 const FADE_END_ZOOM = 9;
