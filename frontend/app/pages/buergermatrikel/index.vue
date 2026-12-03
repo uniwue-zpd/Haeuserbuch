@@ -165,6 +165,12 @@ const activeTab = computed<OverviewTab>({
   set: (tab) => router.replace({ query: { ...route.query, tab } }),
 });
 
+/** Sections of the "Hinweise" popover; the one for the active tab opens first */
+const hintItems = [
+  { label: "Tabelle", value: "tabelle", slot: "table" as const, icon: "i-lucide-table" },
+  { label: "Karte", value: "karte", slot: "map" as const, icon: "i-lucide-map" },
+];
+
 /** Normalized full name, shown whenever the toggle is on */
 const normalizedName = (row: CitizenshipTableRow): string | null =>
   showNormalized.value ? row.person?.fullName ?? null : null;
@@ -272,30 +278,63 @@ useHead(() => ({
             />
 
             <template #content>
-              <ul class="max-w-sm list-inside list-disc space-y-2 p-4 text-sm">
-                <li>
-                  Beim Klicken auf den Pfeil am Anfang einer Zeile öffnet sich
-                  die Seite der jeweiligen Matrikel mit zusätzlichen Informationen
-                </li>
-                <li>
-                  Über die Sortierknöpfe in den Spaltenüberschriften können die
-                  Werte alphabetisch sortiert werden
-                </li>
-                <li>
-                  Name, Beruf und Herkunft der eingebürgerten Person werden in
-                  der ursprünglichen Schreibung angezeigt
-                </li>
-                <li>
-                  Über „Normalisierte Formen einblenden“ werden zusätzlich die
-                  normalisierte Namensform, die Berufskategorie und
-                  identifizierte Herkunftsorte (mit Lokalisierbarkeit) angezeigt
-                </li>
-                <li>
-                  Die Textfilter für Name, Beruf und Herkunft durchsuchen
-                  sowohl die ursprünglichen als auch die normalisierten
-                  Schreibungen – für die eingebürgerte Person und für die Bürgen
-                </li>
-              </ul>
+              <UAccordion
+                :items="hintItems"
+                :default-value="activeTab"
+                class="w-sm max-w-[calc(100vw-2rem)] px-4"
+              >
+                <template #table-body>
+                  <ul class="list-inside list-disc space-y-2 text-sm">
+                    <li>
+                      Beim Klicken auf den Pfeil am Anfang einer Zeile öffnet sich
+                      die Seite der jeweiligen Matrikel mit zusätzlichen Informationen
+                    </li>
+                    <li>
+                      Über die Sortierknöpfe in den Spaltenüberschriften können die
+                      Werte alphabetisch sortiert werden
+                    </li>
+                    <li>
+                      Name, Beruf und Herkunft der eingebürgerten Person werden in
+                      der ursprünglichen Schreibung angezeigt
+                    </li>
+                    <li>
+                      Über „Normalisierte Formen einblenden“ werden zusätzlich die
+                      normalisierte Namensform, die Berufskategorie und
+                      identifizierte Herkunftsorte (mit Lokalisierbarkeit) angezeigt
+                    </li>
+                    <li>
+                      Die Textfilter für Name, Beruf und Herkunft durchsuchen
+                      sowohl die ursprünglichen als auch die normalisierten
+                      Schreibungen – für die eingebürgerte Person und für die Bürgen
+                    </li>
+                  </ul>
+                </template>
+                <template #map-body>
+                  <ul class="list-inside list-disc space-y-2 text-sm">
+                    <li>
+                      <span class="font-medium">Heatmap und Punkte:</span> In der Übersicht zeigt eine Heatmap, aus
+                      welchen Regionen besonders viele Personen zugewandert sind – je wärmer die Farbe, desto mehr
+                      Personen. Beim Hineinzoomen geht sie fließend in einzelne Punkte über, einen pro Herkunftsort;
+                      die Punktgröße richtet sich nach der Zahl der Personen
+                    </li>
+                    <li>
+                      <span class="font-medium">Datengrundlage:</span> Die Karte der Zuwanderung berücksichtigt dieselben
+                      Filter wie die Tabelle. Angezeigt werden nur eingebürgerte Personen mit identifiziertem und
+                      lokalisiertem Herkunftsort. Die Punktgröße richtet sich nach der Zahl der Personen, die aus
+                      demselben Herkunftsort stammen.
+                    </li>
+                    <li>
+                      Beim Hovern über einen Punkt wird die Personenzahl angezeigt, ein Klick öffnet die Einzelansicht
+                      des Ortes
+                    </li>
+                    <li>
+                      <span class="font-medium">Regler:</span> Weit entfernte Herkunftsorte kommen in der Regel
+                      nur selten vor und werdem deswegen als Einzelpunkte dargestellt. Mit dem Regler kann eingestellt
+                      werden, ab welcher Entfernung ein Herkunftsort als Einzelpunkt dargestellt wird.
+                    </li>
+                  </ul>
+                </template>
+              </UAccordion>
             </template>
           </UPopover>
           <UButton to="/buergermatrikel/fulltextsearch" color="neutral" variant="outline" icon="i-lucide-search" label="Volltextsuche" />

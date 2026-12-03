@@ -21,13 +21,13 @@ const HEATMAP_LAYER_ID = "immigration-heatmap";
 const CIRCLE_LAYER_ID = "immigration-circles";
 const OUTLIER_LAYER_ID = "immigration-outliers";
 /** Places farther away than the threshold get their own point */
-const CORE_RADIUS_KM = 150;
+const CORE_RADIUS_KM = ref(200);
 const TARGET_SOURCE_ID = "immigration-target";
 
 const ORIGIN_COLOR = "#3254a8";
 const TARGET_COLOR = "#d9480f";
 
-const INITIAL_ZOOM = 6.5;
+const INITIAL_ZOOM = 5.5;
 /** Zoom range in which the heatmap fades into circles */
 const FADE_START_ZOOM = 8;
 const FADE_END_ZOOM = 9;
@@ -120,7 +120,7 @@ function addLayers() {
     type: "circle",
     source: SOURCE_ID,
     maxzoom: FADE_END_ZOOM,
-    filter: [">", ["get", "distanceKm"], CORE_RADIUS_KM],
+    filter: [">", ["get", "distanceKm"], CORE_RADIUS_KM.value],
     layout: { "circle-sort-key": ["-", ["get", "count"]] },
     paint: {
       "circle-radius": ["interpolate", ["linear"], ["sqrt", ["get", "count"]], 1, 2.5, 6, 7],
@@ -175,6 +175,7 @@ function handleClick(event: MapLayerMouseEvent) {
   if (id) navigateTo(`/orte/${id}`);
 }
 
+/** Data fetching */
 async function loadFeatures() {
   const request = ++latestRequest;
   loading.value = true;
@@ -196,9 +197,15 @@ async function loadFeatures() {
   }
 }
 
+/** Reactivity controls */
 const debouncedLoadFeatures = debounce(loadFeatures, 500);
 watch(() => props.filters, debouncedLoadFeatures, { deep: true });
+watch(CORE_RADIUS_KM, (radius) => {
+  if (!map || !mapLoaded) return;
+  map.setFilter(OUTLIER_LAYER_ID, [">", ["get", "distanceKm"], radius]);
+});
 
+/** Lifecycle */
 onMounted(() => {
   map = initMap(
     MAP_ID,
@@ -226,56 +233,82 @@ onBeforeUnmount(() => {
 <template>
   <div class="flex flex-col gap-3">
     <p class="flex items-start gap-2 text-sm text-default">
-      <UIcon name="i-lucide-info" class="mt-0.5 size-4 shrink-0 text-muted" />
+      <UIcon name="i-lucide-info" class="mt-0.5 size-4 shrink-0 text-muted"/>
       Die Karte zeigt die Zuwanderung nach Würzburg: die Herkunftsorte der eingebürgerten Personen, deren
       Herkunftsort identifiziert werden konnte.
     </p>
-    <p class="text-sm text-muted">
-      Herkunftsorte: {{ features.length }} · Personen erfasst: {{ totalPersons }}
-    </p>
-    <div class="relative">
-      <div :id="MAP_ID" class="h-144 w-full overflow-hidden rounded-md" />
-      <div
-        v-if="loading"
-        class="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-md bg-default/90 px-3 py-1.5 text-sm text-muted shadow"
-      >
-        <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin" />
-        Herkunftsorte werden geladen…
+    <div class="flex flex-col gap-3 sm:relative sm:block">
+      <div class="relative">
+        <div :id="MAP_ID" class="h-[60vh] min-h-80 sm:h-144 lg:h-170 w-full overflow-hidden rounded-md"/>
+        <div
+          v-if="!loading && (hasError || !features.length)"
+          class="pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 rounded-md bg-default/90 p-2 text-sm text-muted shadow"
+        >
+          {{ hasError ? "Die Herkunftsorte konnten nicht geladen werden." : "Keine identifizierten Herkunftsorte für die aktuelle Auswahl." }}
+        </div>
       </div>
-      <div
-        v-else-if="hasError || !features.length"
-        class="pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 rounded-md bg-default/90 px-4 py-2 text-sm text-muted shadow"
+      <section
+        aria-label="Kartensteuerung"
+        class="order-first flex flex-col gap-3 rounded-md border border-default bg-default p-3 sm:absolute sm:left-3 sm:top-3 sm:w-64 sm:border-0 sm:bg-default/90 sm:shadow-md sm:backdrop-blur"
       >
-        {{ hasError ? "Die Herkunftsorte konnten nicht geladen werden." : "Keine identifizierten Herkunftsorte für die aktuelle Auswahl." }}
-      </div>
-    </div>
-    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-muted">
-      <span class="font-semibold">Legende</span>
-      <span class="flex items-center gap-2">
-        Dichte: gering
-        <span
-          class="h-3 w-16 rounded-full"
-          :style="{ background: `linear-gradient(to right, ${ HEATMAP_COLORS.slice(1).join(', ') })` }"
-        />
-        hoch
-      </span>
-      <USeparator orientation="vertical" class="h-4" />
-      <span class="flex items-center gap-2">
-        <span class="size-2 rounded-full ring-1 ring-white" :style="{ backgroundColor: ORIGIN_COLOR }" />
-        Herkunftsort über {{ CORE_RADIUS_KM }} km entfernt
-      </span>
-      <USeparator orientation="vertical" class="h-4" />
-      <span class="flex items-center gap-2">
-        <span class="size-2 rounded-full opacity-70" :style="{ backgroundColor: ORIGIN_COLOR }" />
-        weniger
-        <span class="size-5 rounded-full opacity-70" :style="{ backgroundColor: ORIGIN_COLOR }" />
-        mehr Personen
-      </span>
-      <USeparator orientation="vertical" class="h-4" />
-      <span class="flex items-center gap-2">
-        <span class="size-3 rounded-full" :style="{ backgroundColor: TARGET_COLOR }" />
-        Würzburg
-      </span>
+        <div v-if="loading" class="flex items-center gap-2 text-sm text-muted" role="status">
+          <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin"/>
+          Herkunftsorte werden geladen…
+        </div>
+        <dl v-else class="grid grid-cols-2 gap-2">
+          <div>
+            <dt class="text-xs text-muted">Personen</dt>
+            <dd class="text-lg font-semibold tabular-nums text-highlighted">{{ totalPersons }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs text-muted">Herkunftsorte</dt>
+            <dd class="text-lg font-semibold tabular-nums text-highlighted">{{ features.length }}</dd>
+          </div>
+        </dl>
+        <USeparator />
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between gap-2 text-sm">
+            <span class="font-medium text-default">Heatmap-Abdeckung</span>
+            <span class="tabular-nums text-muted">{{ CORE_RADIUS_KM }} km</span>
+          </div>
+          <USlider
+            v-model="CORE_RADIUS_KM"
+            :min="0"
+            :step="50"
+            :max="1000"
+            aria-label="Entfernung zu Würzburg, ab der Herkunftsorte als Einzelpunkt angezeigt werden"
+          />
+          <p class="text-xs text-muted">Entfernung zu Würzburg (Luftlinie)</p>
+        </div>
+      </section>
+      <section
+        aria-label="Legende"
+        class="flex flex-col gap-1.5 text-xs text-muted sm:pointer-events-none sm:absolute sm:bottom-3 sm:left-3 sm:rounded-md sm:bg-default/90 sm:p-3 sm:shadow-md sm:backdrop-blur"
+      >
+        <span class="font-semibold text-default">Legende</span>
+        <span class="flex items-center gap-2">
+          gering
+          <span
+            class="h-2.5 w-16 rounded-full"
+            :style="{ background: `linear-gradient(to right, ${ HEATMAP_COLORS.slice(1).join(', ') })` }"
+          />
+          hohe Dichte
+        </span>
+        <span class="flex items-center gap-2">
+          wenig
+          <span class="size-2 rounded-full opacity-70" :style="{ backgroundColor: ORIGIN_COLOR }" />
+          <span class="size-4 rounded-full opacity-70" :style="{ backgroundColor: ORIGIN_COLOR }" />
+          mehr Personen
+        </span>
+        <span class="flex items-center gap-2">
+          <span class="size-2 rounded-full ring-1 ring-white" :style="{ backgroundColor: ORIGIN_COLOR }" />
+          Herkunftsort außerhalb des Radius
+        </span>
+        <span class="flex items-center gap-2">
+          <span class="size-3 rounded-full" :style="{ backgroundColor: TARGET_COLOR }" />
+          Würzburg
+        </span>
+      </section>
     </div>
   </div>
 </template>
