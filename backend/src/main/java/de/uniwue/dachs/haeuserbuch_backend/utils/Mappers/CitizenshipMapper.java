@@ -90,6 +90,7 @@ public class CitizenshipMapper {
         citizenshipPreviewDTO.setId(citizenship.getId());
         citizenshipPreviewDTO.setSignature(citizenship.getSignature());
         citizenshipPreviewDTO.setRefNumber(citizenship.getRefNumber());
+        citizenshipPreviewDTO.setYearNaturalization(citizenship.getYearNaturalization());
         return citizenshipPreviewDTO;
     }
 

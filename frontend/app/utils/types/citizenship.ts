@@ -31,6 +31,8 @@ export interface CitizenshipPreviewDTO {
     id: number;
     signature: string | null;
     refNumber: string | null;
+    /** Not set in register entries */
+    yearNaturalization?: number | null;
 }
 
 /**
