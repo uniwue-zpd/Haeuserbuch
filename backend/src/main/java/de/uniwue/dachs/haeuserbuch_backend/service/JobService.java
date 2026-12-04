@@ -2,6 +2,7 @@ package de.uniwue.dachs.haeuserbuch_backend.service;
 
 import de.uniwue.dachs.haeuserbuch_backend.DTO.JobDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.CitizenshipPreviewDTO;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.JobPreviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.PersonPreviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.Register.RegisterDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.Register.RegisterEntryRow;
@@ -9,14 +10,20 @@ import de.uniwue.dachs.haeuserbuch_backend.DTO.Register.RegisterRow;
 import de.uniwue.dachs.haeuserbuch_backend.model.Job;
 import de.uniwue.dachs.haeuserbuch_backend.repository.JobRepository;
 import de.uniwue.dachs.haeuserbuch_backend.search.SearchIndexAffecting;
+import de.uniwue.dachs.haeuserbuch_backend.specification.JobSearchCriteria;
+import de.uniwue.dachs.haeuserbuch_backend.specification.JobSpecification;
 import de.uniwue.dachs.haeuserbuch_backend.utils.Mappers.JobMapper;
 import de.uniwue.dachs.haeuserbuch_backend.utils.Mappers.PersonMapper;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.data.domain.Page;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -44,57 +51,91 @@ public class JobService {
 
     /**
      * GET all occupations
-     * @return {@link List} of all {@link Job} objects
+     * @return {@link List} of all occupations as {@link JobDTO} objects, sorted by name
      */
-    public List<Job> getAllJobs() {
-        return jobRepository.findAll();
+    @Transactional(readOnly = true)
+    public List<JobDTO> getAllJobs() {
+        return jobRepository.findAll(Sort.by("name")).stream()
+                .map(jobMapper::JobToDTO)
+                .toList();
+    }
+
+    /**
+     * GET a {@link Page} of occupations matching the given criteria
+     * @param criteria {@link JobSearchCriteria}; {@code null} values and blank strings are ignored
+     * @param pageable paging params
+     * @return {@link Page} of {@link JobDTO} objects matching the criteria
+     */
+    @Transactional(readOnly = true)
+    public Page<JobDTO> searchPaginated(JobSearchCriteria criteria, Pageable pageable) {
+        return jobRepository.findAll(buildSpecification(criteria), pageable)
+                .map(jobMapper::JobToDTO);
+    }
+
+    /**
+     * GET an unpaged list of occupation previews matching the given criteria
+     * @param criteria {@link JobSearchCriteria}; {@code null} values and blank strings are ignored
+     * @param sort sort order; sorted by name if unsorted
+     * @return {@link List} of {@link JobPreviewDTO} objects
+     */
+    @Transactional(readOnly = true)
+    public List<JobPreviewDTO> searchFlat(JobSearchCriteria criteria, Sort sort) {
+        Sort effectiveSort = sort == null || sort.isUnsorted() ? Sort.by("name") : sort;
+        return jobRepository.findAll(buildSpecification(criteria), effectiveSort).stream()
+                .map(jobMapper::JobToPreviewDTO)
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     /**
      * GET occupation by ID
      * @param id of the occupation
-     * @return {@link Optional} of {@link Job}
+     * @return {@link Optional} of {@link JobDTO}
      */
-    public Optional<Job> getJobById(Long id) {
-        return jobRepository.findById(id);
+    @Transactional(readOnly = true)
+    public Optional<JobDTO> getJobById(Long id) {
+        return jobRepository.findById(id)
+                .map(jobMapper::JobToDTO);
     }
 
     /**
-     * POST create a new job
-     * @param job {@link Job} to be created
-     * @return the created {@link Job}
+     * POST create a new occupation
+     * @param jobDTO {@link JobDTO} to be created
+     * @return the created {@link JobDTO}
      */
     @Transactional
     @SearchIndexAffecting
-    public Job createJob(Job job) {
-        return jobRepository.save(job);
+    public JobDTO createJob(JobDTO jobDTO) {
+        return jobMapper.JobToDTO(jobRepository.save(jobMapper.DTOToJob(jobDTO)));
     }
 
     /**
-     * PUT update an existing job
-     * @param job {@link Job} with updated data
-     * @return the updated {@link Job}
-     * @throws EntityNotFoundException if the job with the given ID does not exist
+     * PUT update an existing occupation
+     * @param id of the occupation to update
+     * @param jobDTO {@link JobDTO} with updated data
+     * @return the updated {@link JobDTO}
+     * @throws EntityNotFoundException if the occupation with the given ID does not exist
      */
     @Transactional
     @SearchIndexAffecting
-    public Job updateJob(Long id, Job job) {
+    public JobDTO updateJob(Long id, JobDTO jobDTO) {
         return jobRepository.findById(id)
                 .map(existingEntity -> {
-                    existingEntity.setName(job.getName());
-                    existingEntity.setAltNames(job.getAltNames());
-                    existingEntity.setDescription(job.getDescription());
-                    existingEntity.setInternalNotes(job.getInternalNotes());
-                    existingEntity.setGeneralNotes(job.getGeneralNotes());
-                    return jobRepository.save(existingEntity);
+                    existingEntity.setName(jobDTO.getName());
+                    existingEntity.setAltNames(jobDTO.getAltNames() != null ? new HashSet<>(jobDTO.getAltNames()) : new HashSet<>());
+                    existingEntity.setDescription(jobDTO.getDescription());
+                    existingEntity.setInternalNotes(jobDTO.getInternalNotes());
+                    existingEntity.setGeneralNotes(jobDTO.getGeneralNotes());
+                    return jobMapper.JobToDTO(jobRepository.save(existingEntity));
                 })
-                .orElseThrow(() -> new EntityNotFoundException("Job with ID " + job.getId() + " does not exist."));
+                .orElseThrow(() -> new EntityNotFoundException("Job with ID " + id + " does not exist."));
     }
 
     /**
      * DELETE an occupation by its ID
      * @param id of the occupation to be deleted
      * @throws EntityNotFoundException if the occupation with the given ID does not exist
+     * @throws DataIntegrityViolationException if the occupation is still assigned to persons
      */
     @Transactional
     @SearchIndexAffecting
@@ -103,13 +144,19 @@ public class JobService {
             throw new EntityNotFoundException("Job with ID " + id + " does not exist.");
         }
         jobRepository.deleteById(id);
+        jobRepository.flush();
     }
 
-    public List<JobDTO> searchJobs(String query) {
-        return jobRepository.searchJobs(query).stream()
-                .map(jobMapper::JobToDTO)
-                .filter(Objects::nonNull)
-                .toList();
+    private Specification<Job> buildSpecification(JobSearchCriteria c) {
+        Specification<Job> spec = Specification.where(null);
+        if (c == null) return spec;
+        if (hasText(c.name())) spec = spec.and(JobSpecification.hasName(c.name()));
+        if (hasText(c.description())) spec = spec.and(JobSpecification.hasDescription(c.description()));
+        return spec;
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 
     /**
