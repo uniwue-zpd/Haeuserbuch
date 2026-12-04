@@ -36,6 +36,7 @@ const configs: Record<typeof props.register, RegisterConfig> = {
     placeholder: "Nach Berufen filtern",
     emptyText: "Keine Berufe gefunden",
     personsTitle: "Personen mit diesem Beruf",
+    link: { to: (id) => `/berufe/${id}`, label: "Einzelansicht" },
   },
 };
 const config = configs[props.register];

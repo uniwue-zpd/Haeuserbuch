@@ -15,7 +15,7 @@ public class PersonJobMapper {
     public PersonJob DTOToPersonJob(PersonJobDTO personJobDTO) {
         if (personJobDTO == null) return new PersonJob();
         PersonJob personJob = new PersonJob();
-        personJob.setJobCategory(jobMapper.DTOToJob(personJobDTO.getJobCategory()));
+        personJob.setJobCategory(jobMapper.PreviewDTOToJob(personJobDTO.getJobCategory()));
         personJob.setOriginalText(personJobDTO.getOriginalText());
         return personJob;
     }
@@ -23,7 +23,7 @@ public class PersonJobMapper {
     public PersonJobDTO PersonJobToDTO(PersonJob personJob) {
         if (personJob == null) return new PersonJobDTO();
         PersonJobDTO personJobDTO = new PersonJobDTO();
-        personJobDTO.setJobCategory(jobMapper.JobToDTO(personJob.getJobCategory()));
+        personJobDTO.setJobCategory(jobMapper.JobToPreviewDTO(personJob.getJobCategory()));
         personJobDTO.setOriginalText(personJob.getOriginalText());
         return personJobDTO;
     }

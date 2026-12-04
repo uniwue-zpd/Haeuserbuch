@@ -6,6 +6,7 @@ import { PROJECT_DOMAIN } from "~/utils/constant_values";
 type EntityType =
   | "buildings"
   | "citizenships"
+  | "jobs"
   | "persons"
   | "places"
   | "sources"
@@ -26,6 +27,7 @@ const show_toolbar = ref(false);
 const routeSlugs: Record<EntityType, string> = {
   buildings: "katasterplan",
   citizenships: "buergermatrikel",
+  jobs: "berufe",
   persons: "personen",
   places: "orte",
   sources: "quellen",
@@ -41,6 +43,7 @@ const api_path = ref(`/api/${props.entity_type}/${props.id}`);
 const buildingApi = useBuildings();
 const personApi = usePersons();
 const citizenshipApi = useCitizenships();
+const jobApi = useJobs();
 const placeApi = usePlaces();
 const sourceApi = useSources();
 const streetApi = useStreets();
@@ -64,6 +67,9 @@ const deleteHandlers: Record<string, (id: number) => Promise<void>> = {
   },
   citizenships: async (id: number) => {
     await citizenshipApi.deleteById(id);
+  },
+  jobs: async (id: number) => {
+    await jobApi.deleteById(id);
   },
 };
 
