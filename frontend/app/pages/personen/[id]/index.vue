@@ -145,7 +145,7 @@ useHead(() => ({
           <p class="text-base font-medium text-muted">
             Nachweis der Einbürgerung
           </p>
-          <div>
+          <div class="flex flex-wrap gap-2">
             <CitizenshipPreview
               :citizenship="naturalizationEntry[0] as CitizenshipPreviewDTO"
             />
@@ -201,7 +201,7 @@ useHead(() => ({
           class="grid grid-cols-1 items-start gap-x-4 gap-y-1 border-t border-muted py-3 sm:grid-cols-[minmax(10rem,12rem)_minmax(0,1fr)]"
         >
           <p class="text-base font-medium text-muted">Berufliche Situation</p>
-          <div>
+          <div class="flex flex-wrap gap-2">
             <PersonJobPreview :job="personJob" />
           </div>
         </div>
