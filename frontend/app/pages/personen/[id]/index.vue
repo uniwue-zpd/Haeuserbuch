@@ -4,6 +4,7 @@ import CitizenshipPreview from "~/components/UI/preview_cards/CitizenshipPreview
 import PersonJobPreview from "~/components/UI/preview_cards/PersonJobPreview.vue";
 import PersonReligionPreview from "~/components/UI/preview_cards/PersonReligionPreview.vue";
 import PersonWeaponsPreview from "~/components/UI/preview_cards/PersonWeaponsPreview.vue";
+import BuildingPreview from "~/components/UI/preview_cards/BuildingPreview.vue";
 import PersonOriginPreview from "~/components/UI/preview_cards/PersonOriginPreview.vue";
 import PersonEmigrationPreview from "~/components/UI/preview_cards/PersonEmigrationPreview.vue";
 import PersonMap from "~/components/UI/preview_cards/PersonMap.vue";
@@ -133,9 +134,10 @@ useHead(() => ({
           class="grid grid-cols-1 items-start gap-x-4 gap-y-1 border-t border-muted py-3 sm:grid-cols-[minmax(10rem,12rem)_minmax(0,1fr)]"
         >
           <p class="text-base font-medium text-muted">Bürger?</p>
-          <Icon
-            name="material-symbols-check-circle-outline"
-            class="text-4xl text-green-600"
+          <UIcon
+            name="i-lucide-circle-check"
+            class="size-6 text-highlighted"
+            aria-label="Ja"
           />
         </div>
         <div
@@ -148,6 +150,7 @@ useHead(() => ({
           <div class="flex flex-wrap gap-2">
             <CitizenshipPreview
               :citizenship="naturalizationEntry[0] as CitizenshipPreviewDTO"
+              date-label="Datum der Einbürgerung:"
             />
           </div>
         </div>
@@ -188,12 +191,7 @@ useHead(() => ({
         >
           <p class="text-base font-medium text-muted">Bezug zum Gebäude</p>
           <div>
-            <NuxtLink
-              :to="`/katasterplan/${personItem.associatedBuilding.id}`"
-              class="rounded-md border border-default px-1.5 py-0.5 text-sm font-medium text-highlighted shadow-sm hover:border-accented hover:shadow-md"
-            >
-              {{ personItem.associatedBuilding.districtPropertyNumber ?? "Zum Gebäude" }}
-            </NuxtLink>
+            <BuildingPreview :building="personItem.associatedBuilding" />
           </div>
         </div>
         <div
@@ -206,7 +204,7 @@ useHead(() => ({
           </div>
         </div>
         <div
-          v-if="personReligion && personReligion.originalText"
+          v-if="personReligion && (personReligion.originalText || personReligion.religionCategory)"
           class="grid grid-cols-1 items-start gap-x-4 gap-y-1 border-t border-muted py-3 sm:grid-cols-[minmax(10rem,12rem)_minmax(0,1fr)]"
         >
           <p class="text-base font-medium text-muted">

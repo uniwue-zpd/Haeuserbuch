@@ -1,27 +1,27 @@
 <script setup lang="ts">
+/** Religion of a person: the normalized category with the transmitted designation (no religion pages yet, so no link) */
 const props = defineProps<{
   religion: PersonReligion;
 }>();
 </script>
 
 <template>
-  <div class="inline-block">
-    <div class="flex flex-col gap-2 rounded-md shadow-md p-3 border-2 border-gray-300">
-      <div class="flex flex-row space-x-2 items-center">
-        <span class="text-sm font-semibold uppercase tracking-wide text-gray-500">Eingetragene Religion:</span>
-        <span class="italic text-sm">{{ props.religion.originalText }}</span>
-      </div>
-      <hr class="border"/>
-      <div v-if="props.religion.religionCategory" class="flex flex-row space-x-2 items-center">
-        <span class="text-sm font-semibold uppercase tracking-wide text-gray-500">Kategorie:</span>
-        <NuxtLink
-            :to="`/religions/${ props.religion.religionCategory.id }`"
-            class="p-1.5 border-2 border-gray-300 rounded-md shadow-sm hover:shadow-md font-semibold"
-        >
-          {{ props.religion.religionCategory.name }}
-        </NuxtLink>
-      </div>
-
-    </div>
+  <div class="flex w-fit min-w-64 max-w-md items-center gap-3 rounded-lg border border-default bg-default px-3 py-2.5 text-highlighted shadow-xs">
+    <span class="grid size-8 shrink-0 place-items-center rounded-md bg-elevated text-muted" aria-hidden="true">
+      <UIcon name="i-lucide-book-open" class="size-4" />
+    </span>
+    <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+      <template v-if="props.religion.religionCategory">
+        <span class="text-[0.6875rem] font-medium uppercase leading-4 tracking-wider text-muted">Religion</span>
+        <span class="truncate text-sm font-semibold">{{ props.religion.religionCategory.name }}</span>
+        <span v-if="props.religion.originalText" class="text-xs text-muted">
+          Überliefert: <span class="font-medium italic text-toned">„{{ props.religion.originalText }}“</span>
+        </span>
+      </template>
+      <template v-else>
+        <span class="text-[0.6875rem] font-medium uppercase leading-4 tracking-wider text-muted">Überlieferte Bezeichnung</span>
+        <span class="truncate text-sm font-semibold italic">„{{ props.religion.originalText }}“</span>
+      </template>
+    </span>
   </div>
 </template>
