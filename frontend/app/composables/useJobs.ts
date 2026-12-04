@@ -2,68 +2,58 @@ export const useJobs = () => {
 
     /**
      * Clears cached `useAsyncData` entries containing job data, so pages refetch after create/update/delete.
-     * Covers "jobs" and "job-{id}-…".
+     * Covers "jobs", "job-{id}-…", "job-register-…" and the person entries, which embed the job category.
      */
     const clearJobData = () =>
-        clearNuxtData((key) => key === "jobs" || key.startsWith("job-"));
+        clearNuxtData(
+            (key) =>
+            key === "jobs"
+            || key.startsWith("job-")
+            || key.startsWith("person")
+        );
 
     /**
-     * `GET` Fetches all jobs.
+     * Removes `undefined`, `null` and empty-string values so they are not sent as query parameters.
+     * @param params query parameters
+     * @returns copy of `params` without empty values
+     */
+    const cleanQuery = (params: object = {}): Record<string, unknown> =>
+        Object.fromEntries(
+            Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== "")
+        );
+
+    /**
+     * `GET` a page of jobs (paginated view), optionally filtered and sorted. All filters are optional.
      * Use it with the `useAsyncData` key "jobs", which is cleared after create/update/delete.
-     * @returns Promise resolving to an array of {@link Job} entities
+     * @param params filters plus `page`, `size` and `sort`
+     * @returns Promise resolving to a {@link Page} of {@link JobDTO} objects
      */
-    const getJobs = async (): Promise<Job[]> => {
-        return await $fetch<Job[]>("/api/jobs");
+    const fetchPaginated = async (params?: FilterJob): Promise<Page<JobDTO>> => {
+        return await $fetch<Page<JobDTO>>("/api/jobs", {
+            query: { ...cleanQuery(params), view: "paginated" },
+        });
     };
 
     /**
-     * `GET` Fetches a single job by its ID.
-     * @param id Unique identifier of the job
-     * @returns Promise resolving to the {@link Job} entity
+     * `GET` a single job by id.
+     * Use it with the `useAsyncData` key "job-{id}-details".
+     * @param id job id
+     * @returns Promise resolving to the {@link JobDTO}
      */
-    const getJob = async (id: number): Promise<Job> => {
-        return await $fetch<Job>(`/api/jobs/${id}`);
+    const fetchById = async (id: number): Promise<JobDTO> => {
+        return await $fetch<JobDTO>(`/api/jobs/${id}`);
     };
 
     /**
-     * `POST` Creates a new job.
-     * @param payload Partial job data to create
-     * @returns Promise resolving to the created {@link Job} entity
+     * `GET` lightweight job previews matching the given filters (flat view), sorted by name.
+     * At least one filter is required.
+     * @param params filters, optionally `sort`
+     * @returns Promise resolving to a list of {@link JobPreviewDTO} objects
      */
-    const createJob = async (payload: Partial<Job>): Promise<Job> => {
-        const data = await $fetch<Job>("/api/jobs", { method: "POST", body: payload });
-        clearJobData();
-        return data;
-    };
-
-    /**
-     * `PUT` Updates an existing job.
-     * @param id ID of the job to update
-     * @param payload Partial job data to update
-     * @returns Promise resolving to the updated {@link Job} entity
-     */
-    const updateJob = async (id: number, payload: Partial<Job>): Promise<Job> => {
-        const data = await $fetch<Job>(`/api/jobs/${id}`, { method: "PUT", body: payload });
-        clearJobData();
-        return data;
-    };
-
-    /**
-     * `DELETE` Deletes a job by its ID.
-     * @param id ID of the job to delete
-     */
-    const deleteJob = async (id: number): Promise<void> => {
-        await $fetch(`/api/jobs/${id}`, { method: "DELETE" });
-        clearJobData();
-    };
-
-    /**
-     * `GET` Searches jobs by name.
-     * @param query Search term
-     * @returns Promise resolving to an array of {@link JobDTO} matching the query
-     */
-    const searchJobs = async (query: string): Promise<JobDTO[]> => {
-        return await $fetch<JobDTO[]>("/api/jobs/search", { query: { query } });
+    const filter = async (params: FilterJob): Promise<JobPreviewDTO[]> => {
+        return await $fetch<JobPreviewDTO[]>("/api/jobs", {
+            query: { ...cleanQuery(params), view: "flat" },
+        });
     };
 
     /**
@@ -77,13 +67,46 @@ export const useJobs = () => {
         return await $fetch<Page<RegisterEntry<T>>>("/api/jobs/register", { query: params });
     };
 
+    /**
+     * `POST` a new job.
+     * @param payload job data
+     * @returns Promise resolving to the created {@link JobDTO}
+     */
+    const create = async (payload: Partial<JobDTO>): Promise<JobDTO> => {
+        const data = await $fetch<JobDTO>("/api/jobs", { method: "POST", body: payload });
+        clearJobData();
+        return data;
+    };
+
+    /**
+     * `PUT` an updated job.
+     * @param id job id
+     * @param payload job data
+     * @returns Promise resolving to the updated {@link JobDTO}
+     */
+    const update = async (id: number, payload: Partial<JobDTO>): Promise<JobDTO> => {
+        const data = await $fetch<JobDTO>(`/api/jobs/${id}`, { method: "PUT", body: payload });
+        clearJobData();
+        return data;
+    };
+
+    /**
+     * `DELETE` a job by id. Fails with `409` if the job is still assigned to persons.
+     * @param id job id
+     * @returns Promise resolving once the job is deleted
+     */
+    const deleteById = async (id: number): Promise<void> => {
+        await $fetch(`/api/jobs/${id}`, { method: "DELETE" });
+        clearJobData();
+    };
+
     return {
+        fetchPaginated,
+        fetchById,
+        filter,
         getJobRegister,
-        getJobs,
-        getJob,
-        createJob,
-        updateJob,
-        deleteJob,
-        searchJobs
+        create,
+        update,
+        deleteById
     };
 };

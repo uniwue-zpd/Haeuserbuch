@@ -105,7 +105,14 @@ const hasOriginals = computed(() => {
           <template v-if="showField('job')">
             <dt class="text-xs text-muted">Beruf</dt>
             <dd class="flex flex-col">
-              <span class="font-medium text-highlighted">{{ person.job.jobCategory?.name ?? "–" }}</span>
+              <NuxtLink
+                v-if="person.job.jobCategory"
+                :to="`/berufe/${person.job.jobCategory.id}`"
+                class="font-medium text-highlighted underline decoration-muted underline-offset-4 hover:decoration-current"
+              >
+                {{ person.job.jobCategory.name }}
+              </NuxtLink>
+              <span v-else class="font-medium text-highlighted">–</span>
               <span v-if="showOriginal" class="text-xs text-muted">orig.: {{ person.job.originalText ?? "–" }}</span>
             </dd>
           </template>

@@ -65,7 +65,7 @@ export interface PersonEmigration {
  */
 export interface PersonJob {
     originalText: string | null;
-    jobCategory: JobDTO | null;
+    jobCategory: JobPreviewDTO | null;
 }
 
 /**
