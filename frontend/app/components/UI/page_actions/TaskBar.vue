@@ -57,7 +57,7 @@ const deleteHandlers: Record<string, (id: number) => Promise<void>> = {
     await personApi.deletePerson(id);
   },
   places: async (id: number) => {
-    await placeApi.deletePlace(id);
+    await placeApi.deleteById(id);
   },
   sources: async (id: number) => {
     await sourceApi.deleteSource(id);

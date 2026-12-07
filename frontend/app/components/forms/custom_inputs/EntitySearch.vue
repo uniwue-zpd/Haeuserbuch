@@ -62,7 +62,7 @@ const debouncedSearch = debounce(async (query: string) => {
         suggestions.value = await personApi.searchPersons(query);
         break;
       case 'place':
-        suggestions.value = await placeApi.searchPlaces(query);
+        suggestions.value = query.trim().length < 3 ? [] : await placeApi.filter({ name: query });
         break;
       case 'quarter':
         suggestions.value = await quarterApi.searchQuarters(query);
