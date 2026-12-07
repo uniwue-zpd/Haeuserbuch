@@ -24,13 +24,13 @@ public class WeaponryMapper {
         if (weaponryDTO.getId() != null) {
             return weaponryRepository.findById(weaponryDTO.getId())
                     .map(existing -> {
-                        existing.setWeapon(weaponMapper.DTOToWeapon(weaponryDTO.getWeapon()));
+                        existing.setWeapon(weaponMapper.findEntity(weaponryDTO.getWeapon()));
                         existing.setOriginalText(weaponryDTO.getOriginalText());
                         return existing;
                     }).orElse(null);
         } else {
             Weaponry weaponry = new Weaponry();
-            weaponry.setWeapon(weaponMapper.DTOToWeapon(weaponryDTO.getWeapon()));
+            weaponry.setWeapon(weaponMapper.findEntity(weaponryDTO.getWeapon()));
             weaponry.setOriginalText(weaponryDTO.getOriginalText());
             return weaponry;
         }
@@ -45,7 +45,7 @@ public class WeaponryMapper {
         if (weaponry == null) return null;
         WeaponryDTO weaponryDTO = new WeaponryDTO();
         weaponryDTO.setId(weaponry.getId());
-        weaponryDTO.setWeapon(weaponMapper.WeaponToDTO(weaponry.getWeapon()));
+        weaponryDTO.setWeapon(weaponMapper.toPreviewDTO(weaponry.getWeapon()));
         weaponryDTO.setOriginalText(weaponry.getOriginalText());
         return weaponryDTO;
     }

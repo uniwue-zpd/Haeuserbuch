@@ -160,7 +160,7 @@ public class PersonSpecification {
     public static Specification<Person> hasWeaponId(Long weaponId) {
         return (root, query, criteriaBuilder) -> {
             Join<Person, Weaponry> personWeaponryJoin = root.join("weapons", JoinType.LEFT);
-            return criteriaBuilder.equal(personWeaponryJoin.join("weaponCategory").get("id"), weaponId);
+            return criteriaBuilder.equal(personWeaponryJoin.join("weapon").get("id"), weaponId);
         };
     }
 }
