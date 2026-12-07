@@ -74,7 +74,7 @@ const toast = useNuxtToast();
 const submit = async (formData: Partial<Feature>) => {
   if (props.action === "create") {
     try {
-      await placeApi.createPlace(formData);
+      await placeApi.create(formData);
       toast.add({
         color: "success",
         title: "Erfolg",
@@ -98,7 +98,7 @@ const submit = async (formData: Partial<Feature>) => {
   } else if (props.action === "edit" && props.place?.id) {
     const id = props.place.id;
     try {
-      await placeApi.updatePlace(id, formData);
+      await placeApi.update(id, formData);
       toast.add({
         color: "success",
         title: "Erfolg",
@@ -203,18 +203,6 @@ onBeforeUnmount(() => {
               name="altNames"
               :isMultiple="true"
               label="Andere bekannte Namen"
-              outer-class="max-w-full"
-            />
-            <FormKit
-              type="select"
-              name="isUncertain"
-              label="Ort unsicher?"
-              :options="[
-                { label: 'unbekannt', value: null },
-                { label: 'Unsicher', value: true },
-                { label: 'Sicher', value: false },
-              ]"
-              select-icon="select"
               outer-class="max-w-full"
             />
             <div class="flex flex-col gap-1 md:flex-row md:space-x-5">

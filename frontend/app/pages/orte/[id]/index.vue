@@ -20,7 +20,7 @@ const {
   error: hasError,
   pending: isLoading,
 } = await useAsyncData(`place-${placeId}-details`, () =>
-  placeApi.getPlace(placeId),
+  placeApi.fetchById(placeId),
 );
 const geometry = computed(() => placeItem.value?.geometry as Point | null);
 const properties = computed(

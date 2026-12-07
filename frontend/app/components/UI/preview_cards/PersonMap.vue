@@ -38,7 +38,7 @@ const { data: places } = await useAsyncData(
       };
     }
     const features = await Promise.all(
-      props.personOrigin.places.map((place) => placeApi.getPlace(place.id)),
+      props.personOrigin.places.map((place) => placeApi.fetchById(place.id)),
     );
     return {
       type: "FeatureCollection",
@@ -51,7 +51,7 @@ const { data: placeFeature } = await useAsyncData(
   `person-${props.personId}-emigration-place`,
   async () => {
     if (!props.personEmigration?.place?.id) return null;
-    return placeApi.getPlace(props.personEmigration.place.id);
+    return placeApi.fetchById(props.personEmigration.place.id);
   },
 );
 

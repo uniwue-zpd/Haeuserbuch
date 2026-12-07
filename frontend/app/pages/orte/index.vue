@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { h, onMounted, resolveComponent, watch } from "vue";
 import maplibregl, {
   LngLat,
   type RasterLayerSpecification,
@@ -15,13 +14,58 @@ import ErrorComponent from "~/components/UI/FetchError.vue";
 const placeApi = usePlaces();
 const UButton = resolveComponent("UButton");
 const UTooltip = resolveComponent("UTooltip");
+
+type GeodataFilter = "all" | "true" | "false";
+
+const geodataOptions: { label: string; value: GeodataFilter }[] = [
+  { label: "Alle", value: "all" },
+  { label: "Georeferenziert", value: "true" },
+  { label: "Nicht georeferenziert", value: "false" },
+];
+
+/** Value of the name input; applied to `nameFilter` with a delay while typing */
+const nameInput = ref("");
+const nameFilter = ref("");
+const geodataFilter = ref<GeodataFilter>("all");
+
+const applyNameFilter = debounce((value: string) => {
+  nameFilter.value = value.trim();
+}, 400);
+
+watch(nameInput, (value) => applyNameFilter(value));
+
+/** Query parameters of the GeoJSON view; every change triggers exactly one request */
+const filterParams = computed<FilterPlace>(() => ({
+  name: nameFilter.value,
+  "has-geodata":
+    geodataFilter.value === "all" ? undefined : geodataFilter.value === "true",
+}));
+
+const isFiltered = computed(
+  () => Boolean(nameFilter.value) || geodataFilter.value !== "all",
+);
+
+const resetFilters = () => {
+  nameInput.value = "";
+  nameFilter.value = "";
+  geodataFilter.value = "all";
+};
+
+/** Feature collection shared by map and table */
 const {
   data: places,
   pending: loadingData,
   error: hasError,
-} = await useAsyncData("places", () => placeApi.getPlaces());
+} = await useAsyncData(
+  "places",
+  () => placeApi.fetchGeoJson(filterParams.value),
+  { watch: [filterParams] },
+);
 
-const globalFilter = ref("");
+/** At least one place of the current result can be shown on the map */
+const hasMappedPlaces = computed(() =>
+  (places.value?.features ?? []).some((feature) => feature.geometry),
+);
 
 type PlaceTableRow = {
   id?: number;
@@ -42,33 +86,11 @@ const places_table_data = computed(() =>
   }),
 );
 
-const filteredPlaces = computed<FeatureCollection>(() => {
-  const query = globalFilter.value.toLowerCase();
-  const features = places.value?.features ?? [];
-
-  if (!query) {
-    return { type: "FeatureCollection", features };
-  }
-
-  return {
-    type: "FeatureCollection",
-    features: features.filter((place: Feature) => {
-      const properties = place.properties as PlaceProperties | null;
-      const names = [properties?.realName, ...(properties?.altNames ?? [])];
-
-      return names.some((name) =>
-        name?.toLowerCase().includes(query),
-      );
-    }),
-  };
-});
-
 const placeColumns: TableColumn<PlaceTableRow>[] = [
   {
     id: "actions",
     header: "",
     enableSorting: false,
-    enableGlobalFilter: false,
     meta: { class: { th: "w-12", td: "w-12" } },
     cell: ({ row }) =>
       h(UTooltip, { text: "Einzelansicht öffnen" }, () =>
@@ -89,13 +111,12 @@ const placeColumns: TableColumn<PlaceTableRow>[] = [
   {
     accessorKey: "altNames",
     header: "Namensvarianten",
-    enableSorting: true,
+    enableSorting: false,
   },
   {
     accessorKey: "georeferenced",
     header: "Georeferenziert",
     enableSorting: true,
-    enableGlobalFilter: false,
   },
 ];
 
@@ -110,12 +131,34 @@ let map: maplibregl.Map | null = null;
 
 function updateMapPlaces() {
   const source = map?.getSource("places") as maplibregl.GeoJSONSource | undefined;
-  source?.setData(
-    filteredPlaces.value as Parameters<maplibregl.GeoJSONSource["setData"]>[0],
+  if (!source || !places.value) return;
+  source.setData(
+    places.value as Parameters<maplibregl.GeoJSONSource["setData"]>[0],
   );
 }
 
-watch(filteredPlaces, updateMapPlaces);
+/** Zooms to the filtered places, or back to the initial view when no filter is active */
+function fitMapToPlaces() {
+  if (!map) return;
+  if (!isFiltered.value) {
+    map.easeTo({ center: DEFAULT_MAP_CENTER, zoom: 5 });
+    return;
+  }
+  const bounds = new maplibregl.LngLatBounds();
+  for (const feature of places.value?.features ?? []) {
+    if (feature.geometry?.type !== "Point") continue;
+    const [lng, lat] = (feature.geometry as Point).coordinates;
+    bounds.extend([lng, lat]);
+  }
+  if (bounds.isEmpty()) return;
+  map.fitBounds(bounds, { padding: 60, maxZoom: 9 });
+}
+
+watch(places, () => {
+  pagination.value.pageIndex = 0;
+  updateMapPlaces();
+  fitMapToPlaces();
+});
 
 useHead(() => ({
   title: "Orte - Orteverzeichnis",
@@ -136,7 +179,7 @@ onMounted(async () => {
     map!.addSource("places", {
       type: "geojson",
       // @ts-ignore
-      data: filteredPlaces.value as FeatureCollection,
+      data: places.value as FeatureCollection,
       cluster: true,
       clusterRadius: 50,
     });
@@ -243,13 +286,13 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <UniversalSkeleton v-if="loadingData" />
-  <ErrorComponent :error="hasError" v-else-if="hasError" />
+  <UniversalSkeleton v-if="loadingData && !places" />
+  <ErrorComponent :error="hasError" v-else-if="hasError && !places" />
   <div v-else class="flex flex-col gap-4">
     <div class="flex items-center justify-between gap-3">
       <div class="flex flex-col gap-2">
-        <h1 class="text-4xl font-bold leading-none tracking-tighter text-highlighted sm:text-6xl">Herkunftsorte</h1>
-        <h1 class="text-xl sm:text-2xl">Verzeichnis und Visualisierung der Herkunftsorte der von 1405 bis 1613 aufgenommenen Würzburger Bürger</h1>
+        <h1 class="text-4xl font-bold leading-none tracking-tighter text-highlighted sm:text-6xl">Orte</h1>
+        <h1 class="text-xl sm:text-2xl">Verzeichnis und Visualisierung aller in dem Häuserprojekt erfassten Orte</h1>
       </div>
       <UModal
         title="Geokodierung der Herkunftsorte"
@@ -270,39 +313,82 @@ onBeforeUnmount(() => {
         </template>
       </UModal>
     </div>
-    <div id="map" class="h-125 w-full rounded-md" />
+    <div class="relative">
+      <div id="map" class="h-125 w-full rounded-md" />
+      <div
+        v-if="loadingData"
+        class="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-md bg-default/90 p-2 text-sm text-muted shadow-md backdrop-blur"
+        role="status"
+      >
+        <UIcon name="i-lucide-loader-circle" class="size-4 animate-spin" />
+        Orte werden geladen…
+      </div>
+      <div
+        v-else-if="!hasMappedPlaces"
+        class="pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-fit -translate-y-1/2 rounded-md bg-default/90 p-2 text-sm text-muted shadow"
+      >
+        Keine georeferenzierten Orte für die aktuelle Auswahl.
+      </div>
+    </div>
     <div class="grid gap-4 pb-4 lg:grid-cols-[minmax(16rem,18rem)_minmax(0,1fr)]">
       <aside class="overview-filter-panel h-fit">
         <div class="border-b border-muted p-5">
-          <h2 class="text-xl font-semibold text-highlighted">Filter</h2>
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl font-semibold text-highlighted">Filter</h2>
+            <UButton
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              icon="i-lucide-rotate-ccw"
+              label="Zurücksetzen"
+              :disabled="!isFiltered && !nameInput"
+              @click="resetFilters"
+            />
+          </div>
+          <p class="mt-2 text-xs text-muted">
+            Durchsucht Namen und Namensvarianten.
+          </p>
         </div>
         <details open class="border-b border-default p-4 last:border-b-0">
           <summary class="cursor-pointer list-none text-base font-semibold">
             <span class="flex items-center justify-between">
-              Suchen
+              Name
               <UIcon name="i-lucide-chevron-down" class="size-4" />
             </span>
           </summary>
           <UInput
-            v-model="globalFilter"
+            v-model="nameInput"
             class="mt-3 w-full"
-            placeholder="Suchen"
+            placeholder="Suchen..."
             icon="i-lucide-search"
+          />
+        </details>
+        <details open class="border-b border-default p-4 last:border-b-0">
+          <summary class="cursor-pointer list-none text-base font-semibold">
+            <span class="flex items-center justify-between">
+              Georeferenzierung
+              <UIcon name="i-lucide-chevron-down" class="size-4" />
+            </span>
+          </summary>
+          <USelect
+            v-model="geodataFilter"
+            :items="geodataOptions"
+            class="mt-3 w-full"
+            aria-label="Nach Georeferenzierung filtern"
           />
         </details>
       </aside>
       <section class="overview-table-panel min-w-0 p-5">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3 border-b border-default pb-3">
+          <p class="text-sm text-muted">Orte insgesamt: {{ places_table_data.length }}</p>
+        </div>
         <UTable
           ref="table"
-          v-model:global-filter="globalFilter"
           v-model:sorting="sorting"
           v-model:pagination="pagination"
           :data="places_table_data"
           :columns="placeColumns"
-          :global-filter-options="{
-            getColumnCanGlobalFilter: (column) =>
-              column.id === 'realName' || column.id === 'altNames',
-          }"
+          :loading="loadingData"
           :pagination-options="{
             getPaginationRowModel: getPaginationRowModel(),
           }"
@@ -332,22 +418,6 @@ onBeforeUnmount(() => {
           >
             {{ row.original.realName }}
           </NuxtLink>
-        </template>
-        <template #altNames-header="{ column }">
-          <UButton
-            color="neutral"
-            variant="ghost"
-            label="Namensvarianten"
-            :icon="
-              column.getIsSorted() === 'asc'
-                ? 'i-lucide-arrow-up-narrow-wide'
-                : column.getIsSorted() === 'desc'
-                  ? 'i-lucide-arrow-down-wide-narrow'
-                  : 'i-lucide-arrow-up-down'
-            "
-            class="-mx-2.5"
-            @click="column.toggleSorting(column.getIsSorted() === 'asc')"
-          />
         </template>
         <template #altNames-cell="{ row }">
           <div v-if="row.original.altNames.length > 0">
@@ -390,7 +460,7 @@ onBeforeUnmount(() => {
           <UPagination
             :page="(table?.tableApi?.getState().pagination.pageIndex ?? 0) + 1"
             :items-per-page="table?.tableApi?.getState().pagination.pageSize ?? 10"
-            :total="table?.tableApi?.getFilteredRowModel().rows.length ?? 0"
+            :total="places_table_data.length"
             @update:page="(page) => table?.tableApi?.setPageIndex(page - 1)"
           />
         </div>

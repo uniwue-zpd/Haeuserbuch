@@ -19,6 +19,7 @@ public class Place extends BaseEntity {
     @CollectionTable(name = "place_alt_names", joinColumns = @JoinColumn(name = "place_id"))
     private Set<String> altNames = new HashSet<>();
 
+    //TODO: isUncertain is pending removal (no longer exposed via DTOs/GeoJSON); delete the column with a migration script
     private Boolean isUncertain;
 
     @Column(columnDefinition = "geometry(Geometry,4326)")

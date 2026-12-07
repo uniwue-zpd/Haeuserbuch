@@ -7,10 +7,12 @@ import de.uniwue.dachs.haeuserbuch_backend.DTO.Migration.MigrationPlaceDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.GeoJsonDTO.PlaceProperties;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.GeoJsonDTO.PointGeometry;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.PlaceDTO;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.PlacePreviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.model.Place;
 import de.uniwue.dachs.haeuserbuch_backend.repository.PlaceRepository;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -26,23 +28,27 @@ public class PlaceMapper {
         this.placeRepository = placeRepository;
     }
 
-    public Place PlaceDTOToPlace(PlaceDTO placeDTO) {
-        if (placeDTO == null) {
+    /**
+     * Existing {@link Place} referenced by the given preview; a preview without id creates a new place
+     * from its names (behavior of the person form).
+     */
+    public Place PreviewDTOToPlace(PlacePreviewDTO placePreviewDTO) {
+        if (placePreviewDTO == null) {
             return null;
-        } if (placeDTO.getId() != null) {
-            return placeRepository.findById(placeDTO.getId()).orElse(null);
+        } if (placePreviewDTO.getId() != null) {
+            return placeRepository.findById(placePreviewDTO.getId()).orElse(null);
         } else {
             Place place = new Place();
-            place.setRealName(placeDTO.getRealName());
-            place.setAltNames(placeDTO.getAltNames());
+            place.setRealName(placePreviewDTO.getRealName());
+            place.setAltNames(placePreviewDTO.getAltNames());
             placeRepository.save(place);
             return place;
         }
     }
 
-    public List<Place> PlaceDTOsToPlaces(List<PlaceDTO> placeDTOs) {
-        if (placeDTOs == null) return null;
-        return placeDTOs.stream().map(this::PlaceDTOToPlace).filter(Objects::nonNull).collect(Collectors.toList());
+    public List<Place> PreviewDTOsToPlaces(List<PlacePreviewDTO> placePreviewDTOs) {
+        if (placePreviewDTOs == null) return null;
+        return placePreviewDTOs.stream().map(this::PreviewDTOToPlace).filter(Objects::nonNull).collect(Collectors.toList());
     }
 
     public PlaceDTO PlaceToDTO(Place place) {
@@ -52,13 +58,30 @@ public class PlaceMapper {
         PlaceDTO placeDTO = new PlaceDTO();
         placeDTO.setId(place.getId());
         placeDTO.setRealName(place.getRealName());
-        placeDTO.setAltNames(place.getAltNames());
+        placeDTO.setAltNames(place.getAltNames() != null ? new HashSet<>(place.getAltNames()) : new HashSet<>());
+        placeDTO.setInternalNotes(place.getInternalNotes());
+        placeDTO.setGeneralNotes(place.getGeneralNotes());
+        placeDTO.setCreatedBy(place.getCreatedBy());
+        placeDTO.setCreatedDate(place.getCreatedDate());
+        placeDTO.setLastModifiedBy(place.getLastModifiedBy());
+        placeDTO.setLastModifiedDate(place.getLastModifiedDate());
         return placeDTO;
     }
 
-    public List<PlaceDTO> PlacesToDTOs(List<Place> places) {
+    public PlacePreviewDTO PlaceToPreviewDTO(Place place) {
+        if (place == null) {
+            return null;
+        }
+        PlacePreviewDTO placePreviewDTO = new PlacePreviewDTO();
+        placePreviewDTO.setId(place.getId());
+        placePreviewDTO.setRealName(place.getRealName());
+        placePreviewDTO.setAltNames(place.getAltNames());
+        return placePreviewDTO;
+    }
+
+    public List<PlacePreviewDTO> PlacesToPreviewDTOs(List<Place> places) {
         if (places == null) return null;
-        return places.stream().map(this::PlaceToDTO).filter(Objects::nonNull).collect(Collectors.toList());
+        return places.stream().map(this::PlaceToPreviewDTO).filter(Objects::nonNull).collect(Collectors.toList());
     }
 
     public Place FeatureToPlace(Feature feature) {
@@ -67,7 +90,6 @@ public class PlaceMapper {
             if (feature.getProperties() instanceof PlaceProperties properties) {
                 place.setRealName(properties.getRealName());
                 place.setAltNames(properties.getAltNames());
-                place.setIsUncertain(properties.getIsUncertain());
                 place.setInternalNotes(properties.getInternalNotes());
                 place.setGeneralNotes(properties.getGeneralNotes());
             } else {
@@ -91,7 +113,6 @@ public class PlaceMapper {
         feature.setId(place.getId());
         properties.setRealName(place.getRealName());
         properties.setAltNames(place.getAltNames());
-        properties.setIsUncertain(place.getIsUncertain());
         properties.setInternalNotes(place.getInternalNotes());
         properties.setGeneralNotes(place.getGeneralNotes());
         properties.setCreatedDate(place.getCreatedDate());

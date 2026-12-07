@@ -15,7 +15,7 @@ public class PersonOriginMapper {
     public PersonOrigin DTOToPersonOrigin(PersonOriginDTO personOriginDTO) {
         if (personOriginDTO == null) return new PersonOrigin();
         PersonOrigin personOrigin = new PersonOrigin();
-        personOrigin.setPlaces(placeMapper.PlaceDTOsToPlaces(personOriginDTO.getPlaces()));
+        personOrigin.setPlaces(placeMapper.PreviewDTOsToPlaces(personOriginDTO.getPlaces()));
         personOrigin.setOriginalText(personOriginDTO.getOriginalText());
         personOrigin.setCertainty(personOriginDTO.getCertainty());
         return personOrigin;
@@ -24,7 +24,7 @@ public class PersonOriginMapper {
     public PersonOriginDTO PersonOriginToDTO(PersonOrigin personOrigin) {
         if (personOrigin == null) return new PersonOriginDTO();
         PersonOriginDTO personOriginDTO = new PersonOriginDTO();
-        personOriginDTO.setPlaces(placeMapper.PlacesToDTOs(personOrigin.getPlaces()));
+        personOriginDTO.setPlaces(placeMapper.PlacesToPreviewDTOs(personOrigin.getPlaces()));
         personOriginDTO.setOriginalText(personOrigin.getOriginalText());
         personOriginDTO.setCertainty(personOrigin.getCertainty());
         return personOriginDTO;

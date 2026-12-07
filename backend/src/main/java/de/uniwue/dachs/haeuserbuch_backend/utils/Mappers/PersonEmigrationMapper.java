@@ -17,7 +17,7 @@ public class PersonEmigrationMapper {
         PersonEmigration personEmigration = new PersonEmigration();
         // Only link existing places, so an empty autocomplete value does not create a blank place
         if (personEmigrationDTO.getPlace() != null && personEmigrationDTO.getPlace().getId() != null) {
-            personEmigration.setPlace(placeMapper.PlaceDTOToPlace(personEmigrationDTO.getPlace()));
+            personEmigration.setPlace(placeMapper.PreviewDTOToPlace(personEmigrationDTO.getPlace()));
         }
         personEmigration.setOriginalText(personEmigrationDTO.getOriginalText());
         return personEmigration;
@@ -26,7 +26,7 @@ public class PersonEmigrationMapper {
     public PersonEmigrationDTO PersonEmigrationToDTO(PersonEmigration personEmigration) {
         if (personEmigration == null) return new PersonEmigrationDTO();
         PersonEmigrationDTO personEmigrationDTO = new PersonEmigrationDTO();
-        personEmigrationDTO.setPlace(placeMapper.PlaceToDTO(personEmigration.getPlace()));
+        personEmigrationDTO.setPlace(placeMapper.PlaceToPreviewDTO(personEmigration.getPlace()));
         personEmigrationDTO.setOriginalText(personEmigration.getOriginalText());
         return personEmigrationDTO;
     }

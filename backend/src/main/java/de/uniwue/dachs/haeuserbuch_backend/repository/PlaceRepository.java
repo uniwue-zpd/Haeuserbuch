@@ -6,6 +6,7 @@ import de.uniwue.dachs.haeuserbuch_backend.model.Place;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -13,16 +14,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface PlaceRepository extends JpaRepository<Place, Long> {
-    @Query("""
-        SELECT DISTINCT p FROM Place p
-        LEFT JOIN p.altNames altName
-        WHERE LOWER(p.realName) LIKE LOWER(CONCAT('%', :query, '%'))
-        OR LOWER(altName) LIKE LOWER(CONCAT('%', :query, '%'))
-        ORDER BY p.realName ASC
-    """)
-    List<Place> searchPlaces(@Param("query") String query);
-
+public interface PlaceRepository extends JpaRepository<Place, Long>, JpaSpecificationExecutor<Place> {
     /** Place {@code p} matches {@code :name} by real or alternative name */
     String NAME_FILTER = """
         WHERE (LOWER(p.realName) LIKE LOWER(CONCAT('%', :name, '%'))
