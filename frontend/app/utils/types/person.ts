@@ -28,7 +28,7 @@ export interface PersonPreviewDTO {
  * Represents an object describing the origin of a person.
  */
 export interface PersonOrigin {
-    places: PlaceDTO[] | [];
+    places: PlacePreviewDTO[] | [];
     originalText: string | null;
     certainty: OriginCertainty | null;
 }
@@ -57,7 +57,7 @@ export const ORIGIN_CERTAINTY: Record<OriginCertainty, { label: string; color: s
  */
 export interface PersonEmigration {
     originalText: string | null;
-    place: PlaceDTO | null;
+    place: PlacePreviewDTO | null;
 }
 
 /**
