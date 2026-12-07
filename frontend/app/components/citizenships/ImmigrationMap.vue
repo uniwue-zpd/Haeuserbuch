@@ -302,7 +302,7 @@ onBeforeUnmount(() => {
         </span>
         <span class="flex items-center gap-2">
           <span class="size-2 rounded-full ring-1 ring-white" :style="{ backgroundColor: ORIGIN_COLOR }" />
-          Herkunftsort außerhalb des Radius
+          Herkunftsort außerhalb Heatmap-Abdeckung
         </span>
         <span class="flex items-center gap-2">
           <span class="size-3 rounded-full" :style="{ backgroundColor: TARGET_COLOR }" />
