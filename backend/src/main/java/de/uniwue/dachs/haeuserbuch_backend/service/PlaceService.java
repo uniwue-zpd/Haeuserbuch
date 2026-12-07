@@ -2,6 +2,7 @@ package de.uniwue.dachs.haeuserbuch_backend.service;
 
 import de.uniwue.dachs.haeuserbuch_backend.DTO.PlaceDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.CitizenshipPreviewDTO;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.PlacePreviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.PersonPreviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.Register.RegisterDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.Register.RegisterEntryRow;
@@ -9,6 +10,8 @@ import de.uniwue.dachs.haeuserbuch_backend.DTO.Register.RegisterRow;
 import de.uniwue.dachs.haeuserbuch_backend.model.Place;
 import de.uniwue.dachs.haeuserbuch_backend.repository.PlaceRepository;
 import de.uniwue.dachs.haeuserbuch_backend.search.SearchIndexAffecting;
+import de.uniwue.dachs.haeuserbuch_backend.specification.PlaceSearchCriteria;
+import de.uniwue.dachs.haeuserbuch_backend.specification.PlaceSpecification;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.GeoJsonDTO.Feature;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.GeoJsonDTO.FeatureCollection;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.GeoJsonDTO.PlaceProperties;
@@ -18,6 +21,8 @@ import de.uniwue.dachs.haeuserbuch_backend.utils.Mappers.PlaceMapper;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,17 +50,60 @@ public class PlaceService {
         this.citizenshipService = citizenshipService;
     }
 
-    // GET all places as feature collection
-    @Cacheable("places")
-    public FeatureCollection getAllPlaces() {
+    /**
+     * GET all places
+     * @return {@link List} of all places as {@link PlaceDTO} objects, sorted by real name
+     */
+    @Transactional(readOnly = true)
+    public List<PlaceDTO> getAllPlaces() {
+        return placeRepository.findAll(Sort.by("realName")).stream()
+                .map(placeMapper::PlaceToDTO)
+                .toList();
+    }
+
+    /**
+     * GET places matching the given criteria as GeoJSON, sorted by ID.
+     * Only the unfiltered collection is cached.
+     * @param criteria {@link PlaceSearchCriteria}; {@code null} values and blank strings are ignored
+     * @return {@link FeatureCollection} of the matching places (places without coordinates have no geometry)
+     */
+    @Transactional(readOnly = true)
+    @Cacheable(value = "places", key = "'all'", condition = "#criteria == null || #criteria.isEmpty()")
+    public FeatureCollection searchGeoJson(PlaceSearchCriteria criteria) {
         FeatureCollection featureCollection = new FeatureCollection();
         featureCollection.setFeatures(
-                placeRepository.findAll().stream()
+                placeRepository.findAll(buildSpecification(criteria), Sort.by("id")).stream()
                         .map(placeMapper::PlaceToFeature)
-                        .sorted(Comparator.comparing(Feature::getId))
                         .toList()
         );
         return featureCollection;
+    }
+
+    /**
+     * GET a page of places matching the given criteria
+     * @param criteria {@link PlaceSearchCriteria}; {@code null} values and blank strings are ignored
+     * @param pageable paging and sorting
+     * @return {@link Page} of {@link PlaceDTO} objects
+     */
+    @Transactional(readOnly = true)
+    public Page<PlaceDTO> searchPaginated(PlaceSearchCriteria criteria, Pageable pageable) {
+        return placeRepository.findAll(buildSpecification(criteria), pageable)
+                .map(placeMapper::PlaceToDTO);
+    }
+
+    /**
+     * GET an unpaged list of place previews matching the given criteria
+     * @param criteria {@link PlaceSearchCriteria}; {@code null} values and blank strings are ignored
+     * @param sort sort order; sorted by real name if unsorted
+     * @return {@link List} of {@link PlacePreviewDTO} objects
+     */
+    @Transactional(readOnly = true)
+    public List<PlacePreviewDTO> searchFlat(PlaceSearchCriteria criteria, Sort sort) {
+        Sort effectiveSort = sort == null || sort.isUnsorted() ? Sort.by("realName") : sort;
+        return placeRepository.findAll(buildSpecification(criteria), effectiveSort).stream()
+                .map(placeMapper::PlaceToPreviewDTO)
+                .filter(Objects::nonNull)
+                .toList();
     }
 
     // GET a place by its ID
@@ -81,7 +129,6 @@ public class PlaceService {
             PlaceProperties properties = (PlaceProperties) updatedFeature.getProperties();
             entity.setRealName(properties != null ? properties.getRealName() : null);
             entity.setAltNames(properties != null ? properties.getAltNames() : null);
-            entity.setIsUncertain(properties != null ? properties.getIsUncertain() : null);
             entity.setInternalNotes(properties != null ? properties.getInternalNotes() : null);
             entity.setGeneralNotes(properties != null ? properties.getGeneralNotes() : null);
             if (updatedFeature.getGeometry() != null) {
@@ -110,15 +157,16 @@ public class PlaceService {
         placeRepository.deleteById(id);
     }
 
-    /**
-     * Allows searching for places based on a search term.
-     * @param query Search term.
-     * @return A {@link List} of {@link PlaceDTO} matching the search term or an empty {@link List} if no places match the search term.
-     */
-    public List<PlaceDTO> searchPlaces(String query) {
-        return placeRepository.searchPlaces(query).stream()
-                .map(placeMapper::PlaceToDTO)
-                .toList();
+    private Specification<Place> buildSpecification(PlaceSearchCriteria c) {
+        Specification<Place> spec = Specification.where(null);
+        if (c == null) return spec;
+        if (hasText(c.name())) spec = spec.and(PlaceSpecification.hasName(c.name()));
+        if (c.hasGeodata() != null) spec = spec.and(PlaceSpecification.hasGeodata(c.hasGeodata()));
+        return spec;
+    }
+
+    private static boolean hasText(String value) {
+        return value != null && !value.isBlank();
     }
 
     /**

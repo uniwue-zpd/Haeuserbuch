@@ -1,5 +1,6 @@
 package de.uniwue.dachs.haeuserbuch_backend.DTO;
 
+import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.PlacePreviewDTO;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -7,5 +8,5 @@ import lombok.Setter;
 @Setter
 public class PersonEmigrationDTO {
     private String originalText;
-    private PlaceDTO place;
+    private PlacePreviewDTO place;
 }

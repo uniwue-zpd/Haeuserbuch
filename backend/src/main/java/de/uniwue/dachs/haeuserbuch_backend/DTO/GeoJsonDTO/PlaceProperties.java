@@ -12,7 +12,6 @@ import java.util.Set;
 public class PlaceProperties extends Properties {
     private String realName;
     private Set<String> altNames = new HashSet<>();
-    private Boolean isUncertain;
     private String internalNotes;
     private String generalNotes;
     private Date createdDate;
