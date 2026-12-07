@@ -77,7 +77,7 @@ const debouncedSearch = debounce(async (query: string) => {
         suggestions.value = await streetApi.searchStreets(query);
         break;
       case 'weapon':
-        suggestions.value = await weaponApi.searchWeapons(query);
+        suggestions.value = query.trim().length < 3 ? [] : await weaponApi.filter({ name: query });
         break;
       case 'file':
         const files = await fileApi.searchFiles(query);

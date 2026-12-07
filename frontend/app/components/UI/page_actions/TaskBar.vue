@@ -10,7 +10,8 @@ type EntityType =
   | "persons"
   | "places"
   | "sources"
-  | "streets";
+  | "streets"
+  | "weapons";
 
 const props = defineProps<{
   id: number;
@@ -32,6 +33,7 @@ const routeSlugs: Record<EntityType, string> = {
   places: "orte",
   sources: "quellen",
   streets: "streets",
+  weapons: "bewaffnungen",
 };
 
 // Paths
@@ -47,6 +49,7 @@ const jobApi = useJobs();
 const placeApi = usePlaces();
 const sourceApi = useSources();
 const streetApi = useStreets();
+const weaponApi = useWeapons();
 
 // Delete handlers
 const deleteHandlers: Record<string, (id: number) => Promise<void>> = {
@@ -70,6 +73,9 @@ const deleteHandlers: Record<string, (id: number) => Promise<void>> = {
   },
   jobs: async (id: number) => {
     await jobApi.deleteById(id);
+  },
+  weapons: async (id: number) => {
+    await weaponApi.deleteById(id);
   },
 };
 
