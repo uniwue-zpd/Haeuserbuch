@@ -2,76 +2,99 @@ export const useWeapons = () => {
 
     /**
      * Clears cached `useAsyncData` entries containing weapon data, so pages refetch after create/update/delete.
-     * Covers "weapons" and "weapon-{id}-…".
+     * Covers "weapons", "weapon-{id}-…" and the person entries, which embed the weapon category.
      */
     const clearWeaponData = () =>
-        clearNuxtData((key) => key.startsWith("weapon"));
+        clearNuxtData(
+            (key) =>
+            key === "weapons"
+            || key.startsWith("weapon-")
+            || key.startsWith("person")
+        );
 
     /**
-     * `GET` Fetches all weapons.
+     * Removes `undefined`, `null` and empty-string values so they are not sent as query parameters.
+     * @param params query parameters
+     * @returns copy of `params` without empty values
+     */
+    const cleanQuery = (params: object = {}): Record<string, unknown> =>
+        Object.fromEntries(
+            Object.entries(params).filter(([, value]) => value !== undefined && value !== null && value !== "")
+        );
+
+    /**
+     * `GET` a page of weapons (paginated view), optionally filtered and sorted. All filters are optional.
      * Use it with the `useAsyncData` key "weapons", which is cleared after create/update/delete.
-     * @returns Promise resolving to an array of {@link Weapon} entities
+     * @param params filters plus `page`, `size` and `sort`
+     * @returns Promise resolving to a {@link Page} of {@link WeaponDTO} objects
      */
-    const getWeapons = async (): Promise<Weapon[]> => {
-        return await $fetch<Weapon[]>("/api/weapons");
+    const fetchPaginated = async (params?: FilterWeapon): Promise<Page<WeaponDTO>> => {
+        return await $fetch<Page<WeaponDTO>>("/api/weapons", {
+            query: { ...cleanQuery(params), view: "paginated" },
+        });
     };
 
     /**
-     * `GET` Fetches a single weapon by its ID.
-     * @param id Unique identifier of the weapon
-     * @returns Promise resolving to the {@link Weapon} entity
+     * `GET` a single weapon by id.
+     * Use it with the `useAsyncData` key "weapon-{id}-details".
+     * @param id weapon id
+     * @returns Promise resolving to the {@link WeaponDTO}
      */
-    const getWeapon = async (id: number): Promise<Weapon> => {
-        return await $fetch<Weapon>(`/api/weapons/${id}`);
+    const fetchById = async (id: number): Promise<WeaponDTO> => {
+        return await $fetch<WeaponDTO>(`/api/weapons/${id}`);
     };
 
     /**
-     * `POST` Creates a new weapon.
-     * @param payload Partial weapon data to create
-     * @returns Promise resolving to the created {@link Weapon} entity
+     * `GET` lightweight weapon previews matching the given filters (flat view), sorted by name.
+     * At least one filter is required.
+     * @param params filters, optionally `sort`
+     * @returns Promise resolving to a list of {@link WeaponPreviewDTO} objects
      */
-    const createWeapon = async (payload: Partial<Weapon>): Promise<Weapon> => {
-        const data = await $fetch<Weapon>("/api/weapons", { method: "POST", body: payload });
+    const filter = async (params: FilterWeapon): Promise<WeaponPreviewDTO[]> => {
+        return await $fetch<WeaponPreviewDTO[]>("/api/weapons", {
+            query: { ...cleanQuery(params), view: "flat" },
+        });
+    };
+
+    /**
+     * `POST` a new weapon.
+     * @param payload weapon data
+     * @returns Promise resolving to the created {@link WeaponDTO}
+     */
+    const create = async (payload: Partial<WeaponDTO>): Promise<WeaponDTO> => {
+        const data = await $fetch<WeaponDTO>("/api/weapons", { method: "POST", body: payload });
         clearWeaponData();
         return data;
     };
 
     /**
-     * `PUT` Updates an existing weapon.
-     * @param id ID of the weapon to update
-     * @param payload Partial weapon data to update
-     * @returns Promise resolving to the updated {@link Weapon} entity
+     * `PUT` an updated weapon.
+     * @param id weapon id
+     * @param payload weapon data
+     * @returns Promise resolving to the updated {@link WeaponDTO}
      */
-    const updateWeapon = async (id: number, payload: Partial<Weapon>): Promise<Weapon> => {
-        const data = await $fetch<Weapon>(`/api/weapons/${id}`, { method: "PUT", body: payload });
+    const update = async (id: number, payload: Partial<WeaponDTO>): Promise<WeaponDTO> => {
+        const data = await $fetch<WeaponDTO>(`/api/weapons/${id}`, { method: "PUT", body: payload });
         clearWeaponData();
         return data;
     };
 
     /**
-     * `DELETE` Deletes a weapon by its ID.
-     * @param id ID of the weapon to delete
+     * `DELETE` a weapon by id. Fails with `409` if the weapon is still assigned to persons.
+     * @param id weapon id
+     * @returns Promise resolving once the weapon is deleted
      */
-    const deleteWeapon = async (id: number): Promise<void> => {
+    const deleteById = async (id: number): Promise<void> => {
         await $fetch(`/api/weapons/${id}`, { method: "DELETE" });
         clearWeaponData();
     };
 
-    /**
-     * `GET` Searches weapons by name.
-     * @param query Search term
-     * @returns Promise resolving to an array of {@link WeaponDTO} matching the query
-     */
-    const searchWeapons = async (query: string): Promise<WeaponDTO[]> => {
-        return await $fetch<WeaponDTO[]>("/api/weapons/search", { query: { query } });
-    };
-
     return {
-        getWeapons,
-        getWeapon,
-        createWeapon,
-        updateWeapon,
-        deleteWeapon,
-        searchWeapons
+        fetchPaginated,
+        fetchById,
+        filter,
+        create,
+        update,
+        deleteById
     };
 };
