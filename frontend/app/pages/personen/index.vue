@@ -19,7 +19,7 @@ const loading = ref(false);
 const page = ref(0);
 const rowsPerPage = ref(10);
 const totalRecords = ref(0);
-const sorting = ref<{ id: string; desc: boolean }[]>([]);
+const sorting = ref<{ id: string; desc: boolean }[]>([{ id: "lastName", desc: false }]);
 const citizenFilter = ref<CitizenFilter>("all");
 const showNormalized = ref(false);
 const rowsPerPageOptions = [5, 10, 25, 50];
@@ -60,26 +60,20 @@ const resetFilters = () => {
   citizenFilter.value = "all";
 };
 
-const sortableHeader = (label: string) =>
+const sortableHeader = (label: string, tooltip: string) =>
   ({ column }: { column: Column<PersonTableRow, unknown> }) =>
-    h(
-      UButton,
-      {
+    h(UTooltip, { text: tooltip }, () =>
+      h(UButton, {
         color: "neutral",
         variant: "ghost",
         label,
         icon:
-          column.getIsSorted() === "asc"
-            ? "i-lucide-arrow-up-narrow-wide"
-            : column.getIsSorted() === "desc"
-              ? "i-lucide-arrow-down-wide-narrow"
-              : "i-lucide-arrow-up-down",
-        class: "-mx-2.5",
-        onClick: () =>
           column.getIsSorted() === "desc"
-            ? column.clearSorting()
-            : column.toggleSorting(column.getIsSorted() === "asc"),
-      },
+            ? "i-lucide-arrow-down-wide-narrow"
+            : "i-lucide-arrow-up-narrow-wide",
+        class: "-mx-2.5",
+        onClick: () => column.toggleSorting(column.getIsSorted() === "asc"),
+      }),
     );
 
 const columns: TableColumn<PersonTableRow>[] = [
@@ -103,7 +97,7 @@ const columns: TableColumn<PersonTableRow>[] = [
   {
     id: "lastName",
     accessorFn: (row) => row.fullName,
-    header: sortableHeader("Name"),
+    header: sortableHeader("Name", "Sortierung nach Nachnamen"),
   },
   {
     accessorKey: "isCitizen",
@@ -157,9 +151,8 @@ const columns: TableColumn<PersonTableRow>[] = [
 const loadData = async () => {
   loading.value = true;
   try {
-    const sort = sorting.value[0]
-      ? `${sorting.value[0].id},${sorting.value[0].desc ? "desc" : "asc"}`
-      : undefined;
+    const { id, desc } = sorting.value[0] ?? { id: "lastName", desc: false };
+    const sort = `${id},${desc ? "desc" : "asc"}`;
     const nameQuery = filterValues.fullName.trim().toLowerCase();
     const res = await personApi.getPersons({
       page: page.value,
@@ -362,7 +355,7 @@ useHead(() => ({
           :columns="columns"
           :loading="loading"
           v-model:sorting="sorting"
-          :sorting-options="{ manualSorting: true }"
+          :sorting-options="{ manualSorting: true, enableSortingRemoval: false }"
           :ui="{ td: 'text-default' }"
           class="w-full"
         >
