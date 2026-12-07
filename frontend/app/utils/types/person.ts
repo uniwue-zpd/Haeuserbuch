@@ -79,7 +79,7 @@ export interface PersonReligion {
 /** Represents a persons' weapon mentioned in the sources. */
 export interface WeaponryDTO {
     id: number | null;
-    weapon: WeaponDTO | null;
+    weapon: WeaponPreviewDTO | null;
     originalText: string | null;
 }
 
