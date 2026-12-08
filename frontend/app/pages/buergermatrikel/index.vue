@@ -77,7 +77,6 @@ const sortableHeader = (label: string) =>
 const columns: TableColumn<CitizenshipTableRow>[] = [
   {
     id: "actions",
-    header: "",
     enableSorting: false,
     enableGlobalFilter: false,
     meta: { class: { th: "w-12", td: "w-12" } },
@@ -86,7 +85,8 @@ const columns: TableColumn<CitizenshipTableRow>[] = [
         h(UButton, {
           to: `/buergermatrikel/${row.original.id}`,
           color: "neutral",
-          variant: "ghost",
+          variant: "outline",
+          size: "xs",
           icon: "i-lucide-arrow-up-right",
           "aria-label": `Einzelansicht von Matrikel ${row.original.refNumber ?? ""} öffnen`,
         }),
@@ -123,15 +123,6 @@ const columns: TableColumn<CitizenshipTableRow>[] = [
     header: "Bürgen",
     enableSorting: false,
   },
-  {
-    accessorKey: "signature",
-    header: sortableHeader("Signatur"),
-    meta: { class: { td: "whitespace-nowrap" } },
-  },
-  {
-    accessorKey: "refNumber",
-    header: sortableHeader("Meyer-Erlach-Referenz"),
-  }
 ];
 
 /** Filter params shared by the table and the map; empty values are dropped by the composable */
