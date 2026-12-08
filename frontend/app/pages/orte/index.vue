@@ -97,7 +97,8 @@ const placeColumns: TableColumn<PlaceTableRow>[] = [
         h(UButton, {
           to: `/orte/${row.original.id}`,
           color: "neutral",
-          variant: "ghost",
+          variant: "outline",
+          size: "xs",
           icon: "i-lucide-arrow-up-right",
           "aria-label": `Einzelansicht von ${row.original.realName ?? "Ort"} öffnen`,
         }),

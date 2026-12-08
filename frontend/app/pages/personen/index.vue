@@ -88,7 +88,8 @@ const columns: TableColumn<PersonTableRow>[] = [
         h(UButton, {
           to: `/personen/${row.original.id}`,
           color: "neutral",
-          variant: "ghost",
+          variant: "outline",
+          size: "xs",
           icon: "i-lucide-arrow-up-right",
           "aria-label": `Einzelansicht von ${row.original.fullName || "Person"} öffnen`,
         }),

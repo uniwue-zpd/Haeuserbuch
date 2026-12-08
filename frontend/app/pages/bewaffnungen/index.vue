@@ -58,7 +58,8 @@ const columns: TableColumn<WeaponDTO>[] = [
         h(UButton, {
           to: `/bewaffnungen/${row.original.id}`,
           color: "neutral",
-          variant: "ghost",
+          variant: "outline",
+          size: "xs",
           icon: "i-lucide-arrow-up-right",
           "aria-label": `Einzelansicht von Bewaffnung ${row.original.name ?? ""} öffnen`,
         }),

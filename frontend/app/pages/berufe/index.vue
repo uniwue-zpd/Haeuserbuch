@@ -58,7 +58,8 @@ const columns: TableColumn<JobDTO>[] = [
         h(UButton, {
           to: `/berufe/${row.original.id}`,
           color: "neutral",
-          variant: "ghost",
+          variant: "outline",
+          size: "xs",
           icon: "i-lucide-arrow-up-right",
           "aria-label": `Einzelansicht von Beruf ${row.original.name ?? ""} öffnen`,
         }),
