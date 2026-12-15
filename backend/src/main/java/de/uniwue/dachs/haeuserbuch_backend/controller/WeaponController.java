@@ -1,6 +1,7 @@
 package de.uniwue.dachs.haeuserbuch_backend.controller;
 
 import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.WeaponPreviewDTO;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.Register.RegisterDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.WeaponDTO;
 import de.uniwue.dachs.haeuserbuch_backend.service.WeaponService;
 import de.uniwue.dachs.haeuserbuch_backend.specification.WeaponSearchCriteria;
@@ -108,5 +109,23 @@ public class WeaponController {
         } catch (DataIntegrityViolationException e) {
             return ResponseEntity.status(409).build();
         }
+    }
+
+    /**
+     * Weapon register: paged weapons with their related entries, filtered by name or alternative name.
+     * {@code type} is either "persons" (persons with the weapon) or "citizenships" (citizenships whose citizen,
+     * guarantor or mentioned person has the weapon).
+     */
+    @GetMapping("/register")
+    public ResponseEntity<Page<? extends RegisterDTO<?>>> getRegister(
+            @RequestParam(name = "type") String type,
+            @RequestParam(name = "name", required = false) String name,
+            Pageable pageable
+    ) {
+        return switch (type) {
+            case "persons" -> ResponseEntity.ok(weaponService.getPersonRegister(name, pageable));
+            case "citizenships" -> ResponseEntity.ok(weaponService.getCitizenshipRegister(name, pageable));
+            default -> ResponseEntity.badRequest().build();
+        };
     }
 }

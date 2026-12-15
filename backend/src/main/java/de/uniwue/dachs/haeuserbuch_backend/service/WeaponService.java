@@ -1,12 +1,18 @@
 package de.uniwue.dachs.haeuserbuch_backend.service;
 
+import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.CitizenshipPreviewDTO;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.PersonPreviewDTO;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.PreviewDTO.WeaponPreviewDTO;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.Register.RegisterDTO;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.Register.RegisterEntryRow;
+import de.uniwue.dachs.haeuserbuch_backend.DTO.Register.RegisterRow;
 import de.uniwue.dachs.haeuserbuch_backend.DTO.WeaponDTO;
 import de.uniwue.dachs.haeuserbuch_backend.model.Weapon;
 import de.uniwue.dachs.haeuserbuch_backend.repository.WeaponRepository;
 import de.uniwue.dachs.haeuserbuch_backend.search.SearchIndexAffecting;
 import de.uniwue.dachs.haeuserbuch_backend.specification.WeaponSearchCriteria;
 import de.uniwue.dachs.haeuserbuch_backend.specification.WeaponSpecification;
+import de.uniwue.dachs.haeuserbuch_backend.utils.Mappers.PersonMapper;
 import de.uniwue.dachs.haeuserbuch_backend.utils.Mappers.WeaponMapper;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -19,17 +25,28 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Stream;
+
+import static de.uniwue.dachs.haeuserbuch_backend.utils.RegisterUtils.*;
 
 @Service
 public class WeaponService {
     private final WeaponRepository weaponRepository;
     private final WeaponMapper weaponMapper;
+    private final PersonMapper personMapper;
+    private final CitizenshipService citizenshipService;
 
-    public WeaponService(WeaponRepository weaponRepository, WeaponMapper weaponMapper) {
+    public WeaponService(WeaponRepository weaponRepository,
+                         WeaponMapper weaponMapper,
+                         PersonMapper personMapper,
+                         CitizenshipService citizenshipService) {
         this.weaponRepository = weaponRepository;
         this.weaponMapper = weaponMapper;
+        this.personMapper = personMapper;
+        this.citizenshipService = citizenshipService;
     }
 
     /**
@@ -140,5 +157,35 @@ public class WeaponService {
 
     private static boolean hasText(String value) {
         return value != null && !value.isBlank();
+    }
+
+    /**
+     * Page of weapons of at least one person, each with its persons.
+     * Weapons are sorted by name and filtered by name or alternative name.
+     */
+    @Transactional(readOnly = true)
+    public Page<RegisterDTO<PersonPreviewDTO>> getPersonRegister(String name, Pageable pageable) {
+        Page<RegisterRow> weapons = weaponRepository.findPersonRegisterWeapons(normalizeName(name), unsorted(pageable));
+        Map<Long, List<PersonPreviewDTO>> persons = personsByGroup(personRows(weapons), personMapper::RegisterEntryRowToPreviewDTO);
+        return weapons.map(weapon -> new RegisterDTO<>(weapon.id(), weapon.name(), persons.getOrDefault(weapon.id(), List.of())));
+    }
+
+    /**
+     * Page of weapons of a citizen, guarantor or mentioned person of at least one citizenship,
+     * each with these citizenships. Weapons are sorted by name and filtered by name or alternative name.
+     */
+    @Transactional(readOnly = true)
+    public Page<RegisterDTO<CitizenshipPreviewDTO>> getCitizenshipRegister(String name, Pageable pageable) {
+        Page<RegisterRow> weapons = weaponRepository.findCitizenshipRegisterWeapons(normalizeName(name), unsorted(pageable));
+        Map<Long, List<CitizenshipPreviewDTO>> citizenships =
+                citizenshipService.getPreviewsByPersonGroups(personIdsByGroup(personRows(weapons)));
+        return weapons.map(weapon -> new RegisterDTO<>(weapon.id(), weapon.name(), citizenships.getOrDefault(weapon.id(), List.of())));
+    }
+
+    /** Persons with one of the given weapons */
+    private Stream<RegisterEntryRow> personRows(Page<RegisterRow> weapons) {
+        List<Long> weaponIds = weapons.map(RegisterRow::id).toList();
+        if (weaponIds.isEmpty()) return Stream.empty();
+        return weaponRepository.findPersonEntries(weaponIds).stream();
     }
 }
