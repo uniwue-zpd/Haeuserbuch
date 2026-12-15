@@ -3,7 +3,7 @@ import FetchError from "~/components/UI/FetchError.vue";
 import UniversalSkeleton from "~/components/UI/skeletons/UniversalSkeleton.vue";
 
 const props = defineProps<{
-  register: "places" | "occupations";
+  register: "places" | "occupations" | "weapons";
   type: "persons" | "citizenships";
 }>();
 
@@ -20,6 +20,7 @@ interface RegisterConfig {
 
 const placeApi = usePlaces();
 const jobApi = useJobs();
+const weaponApi = useWeapons();
 
 const configs: Record<typeof props.register, RegisterConfig> = {
   places: {
@@ -37,6 +38,14 @@ const configs: Record<typeof props.register, RegisterConfig> = {
     emptyText: "Keine Berufe gefunden",
     personsTitle: "Personen mit diesem Beruf",
     link: { to: (id) => `/berufe/${id}`, label: "Einzelansicht" },
+  },
+  weapons: {
+    fetch: weaponApi.getWeaponRegister<Entry>,
+    key: "weapon",
+    placeholder: "Nach Bewaffnungen filtern",
+    emptyText: "Keine Bewaffnungen gefunden",
+    personsTitle: "Personen mit dieser Bewaffnung",
+    link: { to: (id) => `/bewaffnungen/${id}`, label: "Einzelansicht" },
   },
 };
 const config = configs[props.register];

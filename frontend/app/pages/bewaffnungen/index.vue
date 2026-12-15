@@ -173,6 +173,7 @@ useHead(() => ({
             </ul>
           </template>
         </UPopover>
+        <UButton to="/register?type=bewaffnungen" color="neutral" variant="outline" icon="i-lucide-list" label="Register der Bewaffnungen" />
         <UButton v-if="loggedIn" to="/bewaffnungen/create" color="neutral" icon="i-lucide-plus" label="Neue Bewaffnung" />
       </div>
 

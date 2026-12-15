@@ -57,6 +57,16 @@ export const useWeapons = () => {
     };
 
     /**
+     * `GET` a page of the weapon register: weapons with their persons or citizenship entries.
+     * Use it with the `useAsyncData` key "weapon-register-{type}".
+     * @param params register type, optional name filter plus `page` and `size`
+     * @returns Promise resolving to a {@link Page} of {@link RegisterEntry} objects
+     */
+    const getWeaponRegister = async <T>(params: FilterRegister): Promise<Page<RegisterEntry<T>>> => {
+        return await $fetch<Page<RegisterEntry<T>>>("/api/weapons/register", { query: cleanQuery(params) });
+    };
+
+    /**
      * `POST` a new weapon.
      * @param payload weapon data
      * @returns Promise resolving to the created {@link WeaponDTO}
@@ -93,6 +103,7 @@ export const useWeapons = () => {
         fetchPaginated,
         fetchById,
         filter,
+        getWeaponRegister,
         create,
         update,
         deleteById

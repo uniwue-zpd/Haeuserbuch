@@ -3,13 +3,14 @@ import type { NavigationMenuItem } from "@nuxt/ui";
 
 useHead({ title: "Register" });
 
-type RegisterKey = "occupations" | "places";
+type RegisterKey = "occupations" | "places" | "weapons";
 
 const route = useRoute();
 
 const registers: { key: RegisterKey; slug: string; label: string; icon: string }[] = [
   { key: "occupations", slug: "berufe", label: "Register der Berufe", icon: "i-lucide-briefcase" },
   { key: "places", slug: "orte", label: "Register der Orte", icon: "i-lucide-map-pin" },
+  { key: "weapons", slug: "bewaffnungen", label: "Register der Bewaffnungen", icon: "i-lucide-shield" },
 ];
 
 const activeRegister = computed(() =>
@@ -47,6 +48,7 @@ const menuItems = computed<NavigationMenuItem[]>(() =>
     <div class="min-w-0 lg:col-span-9">
       <RegisterJobs v-if="activeRegister.key === 'occupations'" />
       <RegisterPlaces v-if="activeRegister.key === 'places'" />
+      <RegisterWeapons v-if="activeRegister.key === 'weapons'" />
     </div>
   </div>
 </template>

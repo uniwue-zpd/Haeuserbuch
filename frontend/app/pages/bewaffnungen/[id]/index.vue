@@ -88,6 +88,14 @@ useHead(() => ({
           :entries="persons"
         />
         <p v-else class="italic text-muted">Keine Personen mit dieser Bewaffnung erfasst</p>
+        <UButton
+          to="/register?type=bewaffnungen"
+          color="neutral"
+          variant="outline"
+          icon="i-lucide-list"
+          label="Zum Register der Bewaffnungen"
+          class="self-start"
+        />
       </section>
     </div>
     <UIContentMetadata
