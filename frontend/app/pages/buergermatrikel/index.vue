@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { h, onMounted, reactive, ref, resolveComponent, watch } from "vue";
-import type { TableColumn } from "@nuxt/ui";
+import type {BreadcrumbItem, TableColumn} from "@nuxt/ui";
 import type { Column } from "@tanstack/vue-table";
 import { debounce } from "~/utils/debounce";
 
@@ -221,6 +221,11 @@ watch(
   { deep: true },
 );
 
+const breadCrumbItems: BreadcrumbItem[] = [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Bürgermatrikel", icon: "i-lucide-id-card" },
+];
+
 onMounted(() => {
   loadData();
 });
@@ -232,6 +237,10 @@ useHead(() => ({
 
 <template>
   <div class="citizenship-overview flex min-h-full flex-col gap-8">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <div class="flex flex-col gap-4">
       <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div class="flex flex-col gap-2">
