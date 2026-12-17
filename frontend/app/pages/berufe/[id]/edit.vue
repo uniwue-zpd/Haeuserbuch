@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import JobForm from "~/components/forms/JobForm.vue";
 
-/**
 definePageMeta({
   middleware: 'auth',
 });
-*/
 
 useHead(() => ({
   title: 'Beruf bearbeiten'
