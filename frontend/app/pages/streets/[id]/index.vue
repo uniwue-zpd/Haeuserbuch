@@ -2,6 +2,7 @@
 import TaskBar from "~/components/UI/page_actions/TaskBar.vue";
 import StreetSkeleton from "~/components/UI/skeletons/StreetSkeleton.vue";
 import FetchError from "~/components/UI/FetchError.vue";
+import type { BreadcrumbItem } from "@nuxt/ui";
 
 const route = useRoute();
 const streetApi = useStreets();
@@ -35,12 +36,22 @@ useHead(() => ({
     ? `${streetItem.value.name || "Unbekannt"} - Straßenverzeichnis`
     : "Nicht gefunden",
 }));
+
+const breadCrumbItems = computed<BreadcrumbItem[]>(() => [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Straßen", icon: "i-lucide-signpost", to: "/streets" },
+  { label: streetItem.value?.name ?? `Straße ${streetId}` },
+]);
 </script>
 
 <template>
   <StreetSkeleton v-if="isLoading" />
   <FetchError v-else-if="hasError" :error="hasError" />
   <div v-else class="flex min-h-full flex-col gap-4">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <Card>
       <template #title>
         <div class="flex flex-row justify-between">
