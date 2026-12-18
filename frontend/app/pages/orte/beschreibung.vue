@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { BreadcrumbItem } from "@nuxt/ui";
+
 useHead(() => ({
   title: "Verzeichnis der Orte im Detail"
 }));

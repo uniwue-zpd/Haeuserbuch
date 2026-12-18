@@ -1,8 +1,16 @@
 <script setup lang="ts">
+const breadCrumbItems = [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Team", icon: "i-lucide-users-round" },
+];
 </script>
 
 <template>
   <div class="mx-auto w-full max-w-6xl space-y-10">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <h1 class="text-3xl font-bold tracking-tight text-highlighted sm:text-4xl">
       Das Team
     </h1>

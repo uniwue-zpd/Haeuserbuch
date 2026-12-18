@@ -1,9 +1,18 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+const breadCrumbItems = [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Impressum", icon: "i-lucide-scale" },
+];
+</script>
 
 <template>
   <article
     class="mx-auto w-full max-w-4xl space-y-12 text-base leading-8 text-highlighted sm:text-lg sm:leading-9"
   >
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <section>
       <h1
         class="mb-5 text-center font-sans text-3xl font-semibold tracking-tight text-highlighted sm:text-4xl"

@@ -2,10 +2,19 @@
 useHead(() => ({
   title: "Kontakt - Würzburger Häuserprojekt",
 }));
+
+const breadCrumbItems = [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Kontakt", icon: "i-lucide-mail" },
+];
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-6xl py-4 sm:py-8 lg:py-12">
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 py-4 sm:py-8 lg:py-12">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <div class="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
       <section class="flex flex-col justify-between gap-10" aria-labelledby="kontakt-title">
         <div>
