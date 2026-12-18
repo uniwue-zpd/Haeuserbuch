@@ -10,6 +10,7 @@ import { initMap } from "~/service/map_init";
 import TaskBar from "~/components/UI/page_actions/TaskBar.vue";
 import UniversalSkeleton from "~/components/UI/skeletons/UniversalSkeleton.vue";
 import FetchError from "~/components/UI/FetchError.vue";
+import type {BreadcrumbItem} from "@nuxt/ui";
 
 const router = useRoute();
 const placeId = Number(router.params.id);
@@ -86,12 +87,22 @@ onBeforeUnmount(() => {
   map?.remove();
   map = null;
 });
+
+const breadCrumbItems = computed<BreadcrumbItem[]>(() => [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Orte", icon: "i-lucide-map", to: "/orte" },
+  { label: properties.value?.realName ?? `Ort ${ placeId }` },
+]);
 </script>
 
 <template>
   <UniversalSkeleton v-if="isLoading" />
   <FetchError v-else-if="hasError" :error="hasError" />
   <div v-else class="place-page flex min-h-full flex-col gap-8">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <h1 class="mt-1 text-4xl font-bold tracking-tight text-highlighted">

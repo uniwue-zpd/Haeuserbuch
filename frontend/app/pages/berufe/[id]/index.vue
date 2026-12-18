@@ -2,7 +2,7 @@
 import TaskBar from "~/components/UI/page_actions/TaskBar.vue";
 import UniversalSkeleton from "~/components/UI/skeletons/UniversalSkeleton.vue";
 import FetchError from "~/components/UI/FetchError.vue";
-
+import type { BreadcrumbItem } from "@nuxt/ui";
 const route = useRoute();
 const jobId = Number(route.params.id);
 const jobApi = useJobs();
@@ -20,6 +20,12 @@ const { data: persons } = await useAsyncData(
   { default: () => [] },
 );
 
+const breadCrumbItems = computed<BreadcrumbItem[]>(() => [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Berufe", icon: "i-lucide-briefcase", to: "/berufe" },
+  { label: jobItem.value?.name ?? `Beruf ${jobId}` },
+]);
+
 useHead(() => ({
   title: jobItem.value
     ? `${jobItem.value.name} - Berufe`
@@ -31,16 +37,16 @@ useHead(() => ({
   <UniversalSkeleton v-if="isLoading" />
   <FetchError v-else-if="hasError" :error="hasError" />
   <div v-else-if="jobItem" class="job-page flex min-h-full flex-col gap-8">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div class="flex flex-col gap-2">
-        <p class="text-sm font-medium uppercase tracking-wide text-muted">Beruf</p>
-        <h1 class="text-4xl font-bold leading-none tracking-tighter text-highlighted sm:text-6xl">
-          {{ jobItem.name || `Beruf ${jobId}` }}
-        </h1>
-      </div>
+      <h1 class="text-4xl font-bold leading-none tracking-tighter text-highlighted sm:text-6xl">
+        {{ jobItem.name || `Beruf ${jobId}` }}
+      </h1>
       <TaskBar :id="jobId" entity_type="jobs" />
     </header>
-
     <div class="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
       <section class="flex min-w-0 flex-col gap-5 rounded-md border border-default bg-default p-5 shadow-md lg:col-span-7">
         <h2 class="text-xl font-semibold leading-tight text-highlighted">Angaben zum Beruf</h2>

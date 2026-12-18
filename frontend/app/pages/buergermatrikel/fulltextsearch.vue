@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type {BreadcrumbItem} from "@nuxt/ui";
+
 const citizenshipApi = useCitizenships();
 
 const query = ref("");
@@ -51,6 +53,12 @@ const debouncedSearch = debounce(() => {
   refresh();
 }, 1000);
 
+const breadCrumbItems = computed<BreadcrumbItem[]>(() => [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Bürgermatrikel", icon: "i-lucide-id-card", to: "/buergermatrikel" },
+  { label: "Volltextsuche" },
+]);
+
 watch([query, () => searchParams.value.fuzzy], () => {
   debouncedSearch();
 });
@@ -58,21 +66,15 @@ watch([query, () => searchParams.value.fuzzy], () => {
 
 <template>
   <div class="citizenship-search flex min-h-full flex-col gap-8">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <header class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <h1 class="text-4xl font-bold leading-none tracking-tighter text-highlighted sm:text-6xl">
           Volltextsuche
         </h1>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <UButton
-          :to="{ path: '/suche', query: { fields: 'full_text', types: 'citizenship' } }"
-          color="neutral"
-          variant="outline"
-          icon="i-lucide-list-filter"
-          label="Volltextsuche"
-        />
-        <UButton to="/buergermatrikel" color="neutral" variant="outline" icon="i-lucide-arrow-left" label="Zum Verzeichnis" />
       </div>
     </header>
 

@@ -2,6 +2,7 @@
 import TaskBar from "~/components/UI/page_actions/TaskBar.vue";
 import UniversalSkeleton from "~/components/UI/skeletons/UniversalSkeleton.vue";
 import FetchError from "~/components/UI/FetchError.vue";
+import type {BreadcrumbItem} from "@nuxt/ui";
 
 const route = useRoute();
 const weaponId = Number(route.params.id);
@@ -20,6 +21,12 @@ const { data: persons } = await useAsyncData(
   { default: () => [] },
 );
 
+const breadCrumbItems = computed<BreadcrumbItem[]>(() => [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Bewaffnungen", icon: "i-lucide-shield", to: "/bewaffnungen" },
+  { label: weaponItem.value?.name ?? `Bewaffnung ${weaponId}` },
+]);
+
 useHead(() => ({
   title: weaponItem.value
     ? `${weaponItem.value.name} - Bewaffnungen`
@@ -31,13 +38,14 @@ useHead(() => ({
   <UniversalSkeleton v-if="isLoading" />
   <FetchError v-else-if="hasError" :error="hasError" />
   <div v-else-if="weaponItem" class="weapon-page flex min-h-full flex-col gap-8">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-      <div class="flex flex-col gap-2">
-        <p class="text-sm font-medium uppercase tracking-wide text-muted">Bewaffnung</p>
-        <h1 class="text-4xl font-bold leading-none tracking-tighter text-highlighted sm:text-6xl">
-          {{ weaponItem.name || `Bewaffnung ${weaponId}` }}
-        </h1>
-      </div>
+      <h1 class="text-4xl font-bold leading-none tracking-tighter text-highlighted sm:text-6xl">
+        {{ weaponItem.name || `Bewaffnung ${weaponId}` }}
+      </h1>
       <TaskBar :id="weaponId" entity_type="weapons" />
     </header>
 

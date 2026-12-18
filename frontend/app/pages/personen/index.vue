@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { h, onMounted, reactive, ref, resolveComponent, watch } from "vue";
-import type { TableColumn } from "@nuxt/ui";
+import type { BreadcrumbItem, TableColumn } from "@nuxt/ui";
 import type { Column } from "@tanstack/vue-table";
 import { debounce } from "~/utils/debounce";
 
@@ -227,10 +227,16 @@ onMounted(() => {
 useHead(() => ({
   title: "Personen",
 }));
+
+const breadcrumbItems: BreadcrumbItem[] = [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Personen", icon: "i-lucide-users" },
+];
 </script>
 
 <template>
   <div class="flex flex-col gap-4">
+    <UBreadcrumb :items="breadcrumbItems" />
     <header class="flex items-start justify-between gap-4">
       <div class="flex flex-col gap-2">
         <h1 class="text-4xl font-bold leading-none tracking-tighter text-highlighted sm:text-6xl">Personen</h1>

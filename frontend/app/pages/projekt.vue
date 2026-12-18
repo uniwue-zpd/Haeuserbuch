@@ -2,12 +2,21 @@
 useHead(() => ({
   title: "Das Würzburger Häuserprojekt - Häuserbuch ohne Häuser",
 }));
+
+const breadCrumbItems = [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Projekt", icon: "i-lucide-info" },
+];
 </script>
 
 <template>
   <article
     class="mx-auto w-full max-w-4xl space-y-12 text-base leading-8 text-highlighted sm:text-lg sm:leading-9"
   >
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <section aria-labelledby="hintergruende-title">
       <h1
         id="hintergruende-title"

@@ -10,6 +10,7 @@ import PersonEmigrationPreview from "~/components/UI/preview_cards/PersonEmigrat
 import PersonMap from "~/components/UI/preview_cards/PersonMap.vue";
 import PersonSkeleton from "~/components/UI/skeletons/PersonSkeleton.vue";
 import FetchError from "~/components/UI/FetchError.vue";
+import type { BreadcrumbItem } from "@nuxt/ui";
 
 const personApi = usePersons();
 const citizenshipApi = useCitizenships();
@@ -72,6 +73,12 @@ useHead(() => ({
     ? `${personItem.value.fullName} - Personenverzeichnis`
     : "Nicht gefunden",
 }));
+
+const breadCrumbItems = computed<BreadcrumbItem[]>(() => [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Personen", icon: "i-lucide-users", to: "/personen" },
+  { label: personItem.value?.fullName ?? `Person ${ personId }` }
+]);
 </script>
 
 <template>
@@ -81,6 +88,10 @@ useHead(() => ({
     v-else-if="personItem"
     class="person-page flex min-h-full flex-col gap-8"
   >
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <header class="flex items-start justify-between gap-6 max-sm:items-center">
       <h1 class="text-4xl font-bold leading-none tracking-tighter text-highlighted sm:text-6xl">{{ personItem.fullName }}</h1>
       <TaskBar :id="personId" entity_type="persons" />

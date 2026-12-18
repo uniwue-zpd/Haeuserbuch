@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import QuarterSkeleton from "~/components/UI/skeletons/QuarterSkeleton.vue";
 import FetchError from "~/components/UI/FetchError.vue";
+import type { BreadcrumbItem } from "@nuxt/ui";
 
 const route = useRoute();
 const quarterApi = useQuarters();
@@ -32,12 +33,22 @@ useHead(() => ({
     ? `${quarterItem.value.name} - Verzeichnis der Viertel`
     : "Nicht gefunden",
 }));
+
+const breadCrumbItems = computed<BreadcrumbItem[]>(() => [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Viertel", icon: "i-lucide-layout-grid", to: "/quarters" },
+  { label: quarterItem.value?.name ?? `Viertel ${quarterId}` },
+]);
 </script>
 
 <template>
   <QuarterSkeleton v-if="isLoading" />
   <FetchError v-else-if="hasError" :error="hasError" />
   <div v-else class="flex min-h-full flex-col gap-4">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <Card>
       <template #title>
         <h1 class="text-3xl font-bold text-highlighted">{{ quarterItem?.name }}</h1>

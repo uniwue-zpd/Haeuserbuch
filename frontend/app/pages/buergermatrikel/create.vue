@@ -2,14 +2,25 @@
 import CitizenshipForm from "~/components/forms/CitizenshipForm.vue";
 import PlaceForm from "~/components/forms/PlaceForm.vue";
 import PersonForm from "~/components/forms/PersonForm.vue";
+import type { BreadcrumbItem } from "@nuxt/ui";
 
 definePageMeta({
   middleware: 'auth',
 });
+
+const breadCrumbItems: BreadcrumbItem[] = [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Bürgermatrikel", icon: "i-lucide-id-card", to: "/buergermatrikel" },
+  { label: "Neue Bürgermatrikel" }
+];
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-6">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <div class="flex flex-col gap-2">
       <h1 class="font-bold text-3xl">Neue Bürgermatrikel erstellen</h1>
       <p class="font-bold">Hinweise:</p>

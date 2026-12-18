@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { BreadcrumbItem } from "@nuxt/ui";
+
 const route = useRoute();
 const buildingApi = useBuildings();
 
@@ -63,6 +65,16 @@ function buildingLabel(feature: BuildingFeature) {
   );
 }
 
+const breadCrumbItems = computed<BreadcrumbItem[]>(() => [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Katasterplan", icon: "i-lucide-building", to: "/katasterplan" },
+  {
+    label: selectedBuilding.value
+      ? buildingLabel(selectedBuilding.value)
+      : `Gebäude ${buildingId.value ?? ""}`,
+  },
+]);
+
 function navigateToBuilding(feature: BuildingFeature | null) {
   if (feature) navigateTo(`/katasterplan/${feature.id}`);
 }
@@ -75,6 +87,10 @@ function handleMapSelect(id: number) {
 <template>
   <AppShell main-class="mx-auto flex w-full grow max-w-screen-2xl flex-col px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <div class="building-page flex min-h-full flex-col gap-6">
+      <UBreadcrumb
+        :items="breadCrumbItems"
+        :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+      />
       <header v-if="selectedBuilding" class="flex items-start justify-between gap-6 max-md:flex-col">
         <h1 class="text-4xl font-bold leading-none tracking-tighter text-highlighted sm:text-6xl">{{ buildingLabel(selectedBuilding) }}</h1>
         <div class="flex items-start gap-2">

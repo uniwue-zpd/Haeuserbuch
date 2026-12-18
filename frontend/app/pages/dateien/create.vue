@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import FileBatchUpload from "~/components/files/FileBatchUpload.vue";
 import FileForm from "~/components/forms/FileForm.vue";
+import type { BreadcrumbItem } from "@nuxt/ui";
 
 definePageMeta({
   middleware: 'auth',
@@ -16,21 +17,21 @@ const uploadTabs = [
 ];
 
 const onUploaded = () => navigateTo("/dateien");
+
+const breadCrumbItems: BreadcrumbItem[] = [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Dateien", icon: "i-lucide-folder", to: "/dateien" },
+  { label: "Dateien hochladen" }
+];
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
-    <div class="flex flex-col gap-2">
-      <UButton
-        to="/dateien"
-        icon="i-lucide-arrow-left"
-        color="neutral"
-        variant="link"
-        label="Zurück zur Dateiübersicht"
-        class="w-fit px-0"
-      />
-      <h1 class="text-3xl font-bold montserrat-headline">Dateien hochladen</h1>
-    </div>
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
+    <h1 class="text-3xl font-bold montserrat-headline">Dateien hochladen</h1>
     <UTabs :items="uploadTabs" variant="link" class="w-full">
       <template #batch>
         <FileBatchUpload @uploaded="onUploaded" />

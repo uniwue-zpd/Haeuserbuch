@@ -2,6 +2,7 @@
 import TaskBar from "~/components/UI/page_actions/TaskBar.vue";
 import SourceSkeleton from "~/components/UI/skeletons/SourceSkeleton.vue";
 import FetchError from "~/components/UI/FetchError.vue";
+import type { BreadcrumbItem } from "@nuxt/ui";
 
 const route = useRoute();
 const sourceId = Number(route.params.id);
@@ -30,12 +31,22 @@ useHead(() => ({
     ? `${sourceItem.value.title || "Unbekannt"} - Quellenverzeichnis`
     : "Nicht gefunden",
 }));
+
+const breadCrumbItems = computed<BreadcrumbItem[]>(() => [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Quellen", icon: "i-lucide-book-open", to: "/quellen" },
+  { label: sourceItem.value?.title ?? `Quelle ${sourceId}` },
+]);
 </script>
 
 <template>
   <SourceSkeleton v-if="isLoading" />
   <FetchError v-else-if="hasError" :error="hasError" />
   <div v-else class="flex min-h-full flex-col gap-4">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <Card>
       <template #title>
         <div class="flex flex-col gap-2">

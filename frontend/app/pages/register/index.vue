@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { NavigationMenuItem } from "@nuxt/ui";
+import type { BreadcrumbItem, NavigationMenuItem } from "@nuxt/ui";
 
 useHead({ title: "Register" });
 
@@ -35,20 +35,31 @@ const menuItems = computed<NavigationMenuItem[]>(() =>
     active: register.key === activeRegister.value.key,
   })),
 );
+
+const breadCrumbItems: BreadcrumbItem[] = [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Register", icon: "i-lucide-list" },
+];
 </script>
 
 <template>
-  <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
-    <aside class="lg:col-span-3">
-      <div class="flex flex-col gap-2 rounded-md border border-default bg-default p-3 shadow-md lg:sticky lg:top-24">
-        <p class="px-2 text-sm font-semibold text-muted">Register</p>
-        <UNavigationMenu :items="menuItems" orientation="vertical" />
+  <div class="flex flex-col gap-6">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <aside class="lg:col-span-3">
+        <div class="flex flex-col gap-2 rounded-md border border-default bg-default p-3 shadow-md lg:sticky lg:top-24">
+          <p class="px-2 text-sm font-semibold text-muted">Register</p>
+          <UNavigationMenu :items="menuItems" orientation="vertical" />
+        </div>
+      </aside>
+      <div class="min-w-0 lg:col-span-9">
+        <RegisterJobs v-if="activeRegister.key === 'occupations'" />
+        <RegisterPlaces v-if="activeRegister.key === 'places'" />
+        <RegisterWeapons v-if="activeRegister.key === 'weapons'" />
       </div>
-    </aside>
-    <div class="min-w-0 lg:col-span-9">
-      <RegisterJobs v-if="activeRegister.key === 'occupations'" />
-      <RegisterPlaces v-if="activeRegister.key === 'places'" />
-      <RegisterWeapons v-if="activeRegister.key === 'weapons'" />
     </div>
   </div>
 </template>

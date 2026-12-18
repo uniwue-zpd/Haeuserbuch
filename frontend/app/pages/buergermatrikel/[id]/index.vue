@@ -4,6 +4,7 @@ import TaskBar from "~/components/UI/page_actions/TaskBar.vue";
 import PersonCard from "~/components/UI/preview_cards/PersonCard.vue";
 import SourcePreview from "~/components/UI/preview_cards/SourcePreview.vue";
 import FetchError from "~/components/UI/FetchError.vue";
+import type {BreadcrumbItem} from "@nuxt/ui";
 
 const citizenshipApi = useCitizenships();
 
@@ -39,6 +40,12 @@ const { data: mentionedPersons } = await useAsyncData(`citizenship-${citizenship
   loadPersons(citizenshipItem.value?.mentionedPersons),
 );
 
+const breadCrumbItems = computed<BreadcrumbItem[]>(() => [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Bürgermatrikel", icon: "i-lucide-id-card", to: "/buergermatrikel" },
+  { label: citizenshipItem.value?.signature ?? `Eintrag ${citizenship_id}` },
+]);
+
 useHead(() => ({
   title: citizenshipItem.value
     ? `${citizenshipItem.value.signature} - Bürgermatrikel`
@@ -53,6 +60,10 @@ useHead(() => ({
     v-else-if="citizenshipItem"
     class="citizenship-page flex min-h-full flex-col gap-8"
   >
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div>
         <h1 class="text-4xl font-bold leading-none tracking-tighter text-highlighted sm:text-6xl">

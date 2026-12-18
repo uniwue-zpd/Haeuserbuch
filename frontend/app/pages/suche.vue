@@ -102,10 +102,19 @@ function clearSearch() {
   inputQuery.value = "";
   router.replace({ query: {} });
 }
+
+const breadCrumbItems = [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Suche", icon: "i-lucide-search" },
+];
 </script>
 
 <template>
   <div class="flex min-h-full flex-col gap-8">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <header class="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
       <div class="max-w-3xl">
         <h1 class="mt-2 text-4xl font-bold leading-none tracking-tighter text-highlighted sm:text-6xl">Suche</h1>
