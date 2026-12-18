@@ -5,7 +5,7 @@ import maplibregl, {
   type RasterSourceSpecification,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { TableColumn } from "@nuxt/ui";
+import type {BreadcrumbItem, TableColumn} from "@nuxt/ui";
 import { getPaginationRowModel } from "@tanstack/vue-table";
 import { initMap } from "~/service/map_init";
 import UniversalSkeleton from "~/components/UI/skeletons/UniversalSkeleton.vue";
@@ -284,12 +284,21 @@ onBeforeUnmount(() => {
     map = null;
   }
 });
+
+const breadCrumbItems: BreadcrumbItem[] = [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Orte", icon: "i-lucide-map" },
+];
 </script>
 
 <template>
   <UniversalSkeleton v-if="loadingData && !places" />
   <ErrorComponent :error="hasError" v-else-if="hasError && !places" />
-  <div v-else class="flex flex-col gap-4">
+  <div v-else class="flex flex-col gap-6">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <div class="flex items-center justify-between gap-3">
       <div class="flex flex-col gap-2">
         <h1 class="text-4xl font-bold leading-none tracking-tighter text-highlighted sm:text-6xl">Orte</h1>
