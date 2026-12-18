@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { BreadcrumbItem } from "@nuxt/ui";
+
 definePageMeta({
   middleware: 'disabled'
 })
@@ -35,10 +37,19 @@ const filteredSources = computed(() => {
 useHead(() => ({
   title: "Quellenverzeichnis",
 }));
+
+const breadCrumbItems: BreadcrumbItem[] = [
+  { label: "Startseite", icon: "i-lucide-house", to: "/" },
+  { label: "Quellen", icon: "i-lucide-book-open" },
+];
 </script>
 
 <template>
   <main class="flex min-h-full flex-col gap-8">
+    <UBreadcrumb
+      :items="breadCrumbItems"
+      :ui="{ linkLabel: 'truncate max-w-[40ch]' }"
+    />
     <header
       class="flex flex-col gap-6 pb-8 sm:flex-row sm:items-end sm:justify-between"
     >
