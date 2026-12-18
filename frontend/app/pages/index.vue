@@ -6,6 +6,27 @@ definePageMeta({ layout: "landing" });
 useHead(() => ({
   title: "Häuserbuch - Hauptseite",
 }));
+
+/**
+ * Fixed pseudo-random style for snowflake `n` (same on server and client).
+ * Bigger flakes fall faster (about 8 s for 7 px up to 15 s for 2 px); negative
+ * delays start each flake somewhere mid-fall, so the hero is snowy from the start.
+ * @param n flake index, starting at 1
+ * @returns inline style with position and the per-flake animation variables
+ */
+const flakeStyle = (n: number) => {
+  const size = 2 + ((n * 7) % 6);
+  const fallDuration = 18 - size * 1.4;
+  return {
+    left: `${(n * 37) % 100}%`,
+    "--size": `${size}px`,
+    "--opacity": `${0.5 + ((n * 11) % 10) / 20}`,
+    "--fall-duration": `${fallDuration.toFixed(1)}s`,
+    "--fall-delay": `${(-((n * 53) % 100) / 100 * fallDuration).toFixed(2)}s`,
+    "--sway": `${10 + ((n * 17) % 16)}px`,
+    "--sway-duration": `${(3 + ((n * 29) % 30) / 10).toFixed(1)}s`,
+  };
+};
 </script>
 
 <template>
@@ -15,6 +36,21 @@ useHead(() => ({
       aria-labelledby="hero-title"
     >
       <div class="absolute inset-0 bg-black/70" />
+      <div
+        class="pointer-events-none absolute inset-0 overflow-hidden motion-reduce:hidden"
+        aria-hidden="true"
+      >
+        <span
+          v-for="n in 80"
+          :key="n"
+          class="absolute inset-y-0 w-0 animate-snow-fall"
+          :style="flakeStyle(n)"
+        >
+          <span
+            class="absolute bottom-full left-0 block size-(--size) rounded-full bg-white opacity-(--opacity) animate-snow-sway"
+          />
+        </span>
+      </div>
 
       <div
         class="relative flex min-h-[calc(100svh-6rem)] w-full flex-col gap-12 px-6 py-10 text-white sm:min-h-[calc(100svh-6.5rem)] sm:px-10 sm:py-14 lg:px-14 lg:py-14 xl:px-20"

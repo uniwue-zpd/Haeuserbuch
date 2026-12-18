@@ -8,6 +8,33 @@
 }
 
 /*
+  Snowfall on the landing hero (`animate-snow-fall`, `animate-snow-sway`).
+  `inline` puts the values into the utilities, so the per-flake variables
+  (--fall-duration, --fall-delay, --sway-duration, --sway) resolve on each flake.
+  Only transforms are animated, so the graphics card handles them without repainting.
+*/
+@theme inline {
+  --animate-snow-fall: snow-fall var(--fall-duration) linear var(--fall-delay) infinite;
+  --animate-snow-sway: snow-sway var(--sway-duration) ease-in-out infinite alternate;
+}
+
+/* Per-flake variables, set inline by `flakeStyle(n)` in pages/index.vue; registered here with defaults. */
+@property --fall-duration { syntax: "<time>"; inherits: true; initial-value: 12s; }
+@property --fall-delay { syntax: "<time>"; inherits: true; initial-value: 0s; }
+@property --sway-duration { syntax: "<time>"; inherits: true; initial-value: 4s; }
+@property --sway { syntax: "<length>"; inherits: true; initial-value: 15px; }
+
+@keyframes snow-fall {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(100% + 1rem)); }
+}
+
+@keyframes snow-sway {
+  from { transform: translateX(calc(var(--sway) * -1)); }
+  to { transform: translateX(var(--sway)); }
+}
+
+/*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
   looks the same as it did with Tailwind CSS v3.
